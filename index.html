@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Hegemon</title>
+<meta name="claude:search" content="Hegemon to strategiczna gra wojenna czasu rzeczywistego w przeglądarce. Zakładasz stolicę, zdobywasz ziemię wojskiem, budujesz miasta, fabryki, bunkry, porty i silosy, prowadzisz dyplomację z sojuszami i sankcjami oraz używasz rakiet i broni jądrowej przeciw państwom sterowanym przez komputer. Ciemna mapa taktyczna z cieniowanym terenem i granicami państw, gra io o podboju terytorium w stylu gatunku territorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Mapa świata gry"></canvas>
+<div id="vig"></div>
+
+<div id="hud" hidden>
+  <div id="stats" class="pn">
+    <div id="me" title="Twoje państwo"><i id="meSw"></i><b id="meName"></b></div>
+    <div class="st" id="stT" title="Wojsko: stan / limit, przyrost na sekundę"><span data-ic="troops"></span><i class="lb">Wojsko</i><b id="sT">0</b><small id="sTm">/0</small><em id="sTg">+0/s</em></div>
+    <div class="st" id="stG" title="Skarbiec: złoto, dochód na sekundę"><span data-ic="gold"></span><i class="lb">Złoto</i><b id="sG">0</b><em id="sGi">+0/s</em></div>
+    <div class="st" title="Udział w lądzie świata"><span data-ic="land"></span><i class="lb">Ziemia</i><b id="sL">0%</b><small id="sLv" class="keep" title="Ziemia twoich wasali. Liczy się do 90% potrzebnych do wygranej" hidden></small></div>
+    <div class="st" id="stP" hidden><span data-ic="plant"></span><i class="lb">Prąd</i><b id="sP">0/0</b><em id="sPi">+0/s</em></div>
+    <div class="st" id="stB" hidden><span data-ic="bank"></span><i class="lb">Pożyczki</i><b id="sB">0/0</b><em id="sBi"></em></div>
+    <div class="st" id="stS" title="Państwa nakładające na ciebie sankcje i utracony dochód" hidden><span data-ic="sanction"></span><i class="lb">Sankcje</i><b id="sS">0</b><small id="sSp"></small></div>
+  </div>
+
+  <div id="clock" class="pn">
+    <div id="defcon" title="Globalne napięcie. Każde użycie broni jądrowej je podnosi">DEFCON 5</div>
+    <div class="sep"></div>
+    <div id="time">0:00</div>
+    <div id="wcT" title="Rada Świata"><span data-ic="council"></span><b>3:00</b></div>
+    <button class="cb" id="bPause" title="Pauza (spacja)" data-ic="pause"></button>
+    <button class="cb on" data-sp="1" title="Prędkość ×1">1×</button>
+    <button class="cb" data-sp="2" title="Prędkość ×2">2×</button>
+    <button class="cb" data-sp="4" title="Prędkość ×4">4×</button>
+    <div class="sep"></div>
+    <button class="cb" id="mobRank" title="Ranking" data-ic="rankI"></button>
+    <button class="cb" id="bLog" title="Ukryj wiadomości (L)"></button>
+    <button class="cb" id="bSnd" title="Dźwięk" data-ic="snd"></button>
+    <button class="cb" id="bHelp" title="Jak grać" data-ic="help"></button>
+    <button class="cb mpOnly" id="bChat" title="Czat (Enter)" data-ic="chat"></button>
+    <button class="cb mpOnly" id="bQuit" title="Wyjdź z gry" data-ic="exit"></button>
+  </div>
+
+  <div id="rank" class="pn"><h3><span data-ic="crown"></span>Ranking potęg</h3><ol id="rankL"></ol></div>
+  <div id="log" aria-live="polite"></div>
+
+  <div id="bar" class="pn">
+    <div id="atkRow">
+      <label for="ratio"><span data-ic="attack"></span>Siła ataku</label>
+      <input type="range" id="ratio" min="5" max="100" step="5" value="30" aria-label="Procent wojska wysyłany do ataku">
+      <b id="ratioV">30%</b><span id="ratioT">0</span>
+      <button id="bDrag" hidden></button>
+    </div>
+    <div id="atks"></div>
+    <div id="tools"></div>
+  </div>
+
+  <aside id="dip" class="pn" hidden></aside>
+</div>
+
+<div id="tip" hidden></div>
+<div id="techP" class="pn" hidden><div class="th"><span data-ic="tech"></span><b>Technologie</b><small>Ulepszenia działają do końca gry</small><button class="cb" id="techX" aria-label="Zamknij" data-ic="close"></button></div><div id="techL"></div></div>
+<div id="code" hidden><span>Kod</span><input id="codeIn" inputmode="numeric" autocomplete="off" maxlength="12"><button id="codeOk" class="btn2">OK</button><button id="codeX" class="btn2" aria-label="Zamknij">×</button></div>
+<div id="hint" class="fade"></div>
+<div id="spawnHint" hidden><b>Wybierz miejsce na stolicę</b><span>Kliknij ląd z dala od innych państw. Równiny i wybrzeża rosną najszybciej.</span><div id="spawnMp"></div></div>
+
+<div id="menu" class="ov">
+  <div class="card">
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l17 6v13c0 10-7.3 18.3-17 21-9.7-2.7-17-11-17-21V9z" fill="#141c24" stroke="#e5484d" stroke-width="2.4"/><path d="M14 30l10-14 10 14M18.5 24h11M24 16v20" fill="none" stroke="#e8ecef" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Hegemon</h1></div>
+    <p class="sub">Wojna o terytorium w czasie rzeczywistym. Rozbuduj państwo, zdobywaj ziemię, zawieraj sojusze, nakładaj sankcje i zdecyduj, czy sięgnąć po atom.</p>
+    <div class="form">
+      <label><span>Nazwa państwa</span><input id="fName" maxlength="22" autocomplete="off" spellcheck="false"></label>
+      <div class="fld"><span>Barwy i herb</span><div class="cw"><div id="fCol" class="sw"></div><button type="button" id="fHerb" class="herbBtn" title="Herb państwa: kliknij, aby go zmienić"><span id="fHerbI"></span><b>Herb</b></button></div></div>
+    </div>
+    <div id="mTabs" class="mtabs" role="tablist"><button type="button" data-tab="solo" class="on"><span data-ic="crown"></span>Gra solo</button><button type="button" data-tab="mp"><span data-ic="users"></span>Multiplayer</button></div>
+    <div id="soloP">
+    <div class="form">
+      <label><span>Państwa przeciwników <b id="fBotsV">14</b></span><input type="range" id="fBots" min="3" max="30" step="1" value="14"></label>
+      <div class="fld"><span>Poziom trudności</span><div class="seg" id="fDiff"></div></div>
+      <div class="fld"><span>Typ mapy</span><div class="seg" id="fMap"></div></div>
+      <div class="fld"><span>Rozmiar świata</span><div class="seg" id="fSize"></div></div>
+      <label><span>Ziarno mapy</span><div class="row"><input id="fSeed" inputmode="numeric" maxlength="7" autocomplete="off"><button type="button" class="btn2" id="fRoll">Losuj świat</button></div></label>
+    </div>
+    <button id="go" class="primary">Wybierz stolicę</button>
+    </div>
+    <div id="mpP" hidden>
+      <div class="fld"><span>Tryb gry</span></div>
+      <div id="mpMode" class="mcards">
+        <button type="button" data-m="coop" class="on"><span data-ic="ally"></span><b>Razem przeciw botom</b><small>Gracze są w stałym sojuszu. Wygrywacie razem, gdy znikną boty albo wasza drużyna zajmie 90% lądu.</small></button>
+        <button type="button" data-m="ffa"><span data-ic="attack"></span><b>Każdy na każdego</b><small>Inni gracze to rywale, tak jak boty. Wygrywa ten, kto pierwszy zajmie 90% lądu.</small></button>
+      </div>
+      <button id="mpQuick" class="primary"><span data-ic="users"></span>Szybka gra</button>
+      <p class="mpn">Dobiera cię z innymi graczami. Gra rusza, gdy dołączy co najmniej jedna osoba (do 4). Świat uzupełnia 10 botów.</p>
+      <div class="mpor"><span>albo zagraj ze znajomymi</span></div>
+      <div class="mprow"><button type="button" id="mpCreate" class="btn2">Utwórz pokój</button><input id="mpCode" placeholder="KOD" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Kod pokoju"><button type="button" id="mpJoin" class="btn2">Dołącz</button></div>
+      <p class="mpn">Pokój korzysta z mapy, rozmiaru świata, liczby botów i poziomu z zakładki Gra solo.</p>
+      <p id="mpErr" class="mperr" role="alert" hidden></p>
+    </div>
+    <button id="mHelp" class="ghost">Jak grać</button>
+  </div>
+</div>
+
+<div id="lobby" class="ov" hidden>
+  <div class="card">
+    <div class="wch"><span data-ic="users"></span><div><small id="lbMode"></small><b id="lbT">Szukamy gry</b></div></div>
+    <div id="lbCodeW" class="lbcode" hidden><div><small>Kod pokoju</small><b id="lbCode"></b></div><button type="button" id="lbCopy" class="btn2"><span data-ic="copy"></span>Kopiuj link</button></div>
+    <ul id="lbSlots" class="lbslots"></ul>
+    <p id="lbS" class="lbs"></p>
+    <p id="lbW" class="lbw"></p>
+    <div class="hbtns"><button type="button" id="lbLeave" class="btn2">Wyjdź</button><button type="button" id="lbGo" class="primary" hidden>Zacznij teraz</button></div>
+  </div>
+</div>
+
+<div id="mpMsg" class="ov" hidden>
+  <div class="card">
+    <div class="wch"><span data-ic="warn"></span><div><small>Gra wieloosobowa</small><b id="mpMsgT"></b></div></div>
+    <p id="mpMsgP" class="wcp"></p>
+    <button type="button" id="mpMsgOk" class="primary">Wróć do menu</button>
+  </div>
+</div>
+
+<div id="chatW" class="pn" hidden><span data-ic="chat"></span><input id="chatIn" maxlength="140" autocomplete="off" spellcheck="false" placeholder="Napisz do wszystkich graczy i wciśnij Enter"></div>
+
+<div id="end" class="ov" hidden>
+  <div class="card">
+    <div id="endH"></div>
+    <h2 id="endT"></h2>
+    <p id="endP"></p>
+    <div id="endS" class="stats"></div>
+    <div class="row"><button id="endNew" class="primary">Nowa gra</button><button id="endWatch" class="btn2">Obserwuj dalej</button></div>
+  </div>
+</div>
+
+<div id="herbEd" class="ov" hidden>
+  <div class="card">
+    <div class="hw"><div id="hePrev"></div><div class="hn"><small>Herb państwa</small><b id="heName"></b><span>Widać go na mapie przy stolicy, w panelu państwa i na pasku u góry.</span></div></div>
+    <h3>Podział tarczy</h3><div class="htiles" id="heDiv"></div>
+    <h3>Godło</h3><div class="htiles" id="heCh"></div>
+    <h3>Kolory</h3>
+    <div class="hcols"><span>Pole</span><div class="sw" id="heC1"></div><span>Drugi kolor</span><div class="sw" id="heC2"></div><span>Godło</span><div class="sw" id="heC3"></div></div>
+    <div class="hbtns"><button type="button" id="heRnd" class="btn2">Losuj</button><button type="button" id="heOk" class="primary">Gotowe</button></div>
+  </div>
+</div>
+
+<div id="wonBan" class="pn" hidden>
+  <span data-ic="gem"></span>
+  <div class="wbt"><b id="wonT"></b><small id="wonS"></small></div>
+  <div class="wbb"><button type="button" id="wonG">Pokaż</button><button type="button" id="wonP" class="ok">Desant tam</button><button type="button" id="wonX" class="x" aria-label="Zamknij">×</button></div>
+</div>
+
+<div id="pwReq" class="pn" hidden>
+  <span id="pwI"></span>
+  <div class="pwt"><b id="pwRT"></b><small id="pwRS"></small><i><em id="pwRB"></em></i></div>
+  <button type="button" id="pwY" class="ok">Zezwól</button><button type="button" id="pwN">Odmów</button>
+</div>
+
+<div id="council" class="ov" hidden>
+  <div class="card">
+    <div class="wch"><span data-ic="council"></span><div><small id="wcN"></small><b>Rada Świata</b></div></div>
+    <p id="wcP" class="wcp"></p>
+    <div id="wcO" class="wcol"></div>
+    <div id="wcV"></div>
+    <div class="hbtns"><button type="button" id="wcSkip" class="btn2">Wstrzymaj się</button><button type="button" id="wcGo" class="primary">Głosuj</button></div>
+  </div>
+</div>
+
+<div id="help" class="ov" hidden>
+  <div class="card">
+    <h2>Jak grać</h2>
+    <dl>
+      <dt>Klik na sąsiada</dt><dd>Atak na całej wspólnej granicy. Siłę ataku ustawiasz suwakiem (Q / E).</dd>
+      <dt>Klik za morzem</dt><dd>Desant okrętami z twojego wybrzeża (maks. 3 naraz).</dd>
+      <dt>Prawy klik / przytrzymaj</dt><dd>Dyplomacja: sojusz, sankcje, pomoc, atak.</dd>
+      <dt>Przeciągnij, kółko</dt><dd>Przesuwanie i przybliżanie mapy. Prawy przycisk (na telefonie dwa palce) zawsze przesuwa mapę.</dd>
+      <dt>Lotnisko (7) i Nalot (P)</dt><dd>Lotnisko to baza 5 bombowców. Wybierz Nalot i wskaż wrogie państwo: bombowce lecą naraz i niszczą fabryki, porty, silosy, miasta i inne budynki, a potem wracają. Jedno lotnisko może wysłać nalot co 30 s. Koszt 2,5k złota, bez sankcji świata. Tarcze wroga mogą zestrzelić część bombowców. Lotnisko zniszczy tylko atomówka lub bomba H, rakiety i szpiedzy nie dadzą mu rady.</dd>
+      <dt>Elektrownia (8)</dt><dd>Pierwsza elektrownia zasila twój kraj: +15% dochodu. Każda kolejna to 2 łącza dla sąsiadów. Sąsiad prosi o prąd tylko raz: gdy zezwolisz, zostaje stałym klientem i płaci ci złotem co sekundę, dopóki sam nie odetniesz prądu. Gdy jesteście w wojnie albo jest sankcja, płaci 2× więcej. Jeśli zabraknie mu złota, jego miasta stoją bez prądu i zarabia o połowę mniej. Im dłużej kupuje, tym bardziej jest zależny. Gdy odetniesz mu prąd (panel państwa), ma blackout: dochód −50%, wolniejszy przyrost i słabszą obronę na 30–90 s. Wtedy najłatwiej go podbić.</dd>
+      <dt>Bank (9) i pożyczki</dt><dd>Gdy masz bank, inne państwa (częściej małe) proszą o pożyczkę. Zezwalasz albo odmawiasz. Pożyczone złoto musi wrócić 2× większe. Po 45 s możesz w każdej chwili kliknąć „Zażądaj zwrotu” w panelu państwa (albo w swoim panelu, licznik „Pożyczki” u góry). Jeśli dłużnik ma złoto, płaci od razu. Jeśli nie ma, oddaje ci połowę swojej ziemi razem z budynkami. Każdy bank to 3 pożyczki naraz.</dd>
+      <dt>Multiplayer</dt><dd>W menu wybierz zakładkę Multiplayer. Szybka gra dobiera cię z innymi (2 do 4 osób) i dokłada boty. Utwórz pokój, żeby zagrać ze znajomymi: wyślij im kod albo link. Tryb Razem przeciw botom: gracze są w stałym sojuszu i wygrywają wspólnie. Tryb Każdy na każdego: wygrywa pierwszy, kto zajmie 90% lądu. Enter otwiera czat. W grze wieloosobowej nie ma pauzy ani przyspieszania, a Rada Świata głosuje bez zatrzymywania gry.</dd>
+      <dt>Cuda świata</dt><dd>Od 4. minuty co 5 minut pojawia się różowy kwadrat, czyli cud świata (najwyżej 3). Kto ma tę ziemię, zarabia o 20% więcej. Zdobądź go atakiem albo desantem. Bomby go nie niszczą, a przejmuje go ten, kto zajmie ziemię.</dd>
+      <dt>Rada Świata</dt><dd>Co 3 minuty gra staje i zbiera się Rada. Do wyboru są 3 rezolucje, np. embargo na lidera, zakaz atomu, rozejm, rozbrojenie albo zniesienie sankcji. Każde państwo ma 1 głos i 1 za każde 10% lądu, twoi wasale głosują jak ty. Możesz przekupić delegatów: +2 głosy za 1000, kolejne +2 za 2000 i +3 za 3000. Licznik do sesji jest u góry obok zegara.</dd>
+      <dt>Salwa (R)</dt><dd>Gdy masz silos: przeciągnij ze swojej ziemi na wrogie państwo i puść. 5 rakiet leci w 5 różnych miast (potem w fabryki, silosy i tarcze). Koszt 4,5k złota, bez sankcji świata. Przeciąganie przełączysz przyciskiem obok suwaka siły ataku.</dd>
+      <dt>Wasale</dt><dd>Prawy klik na słabsze państwo → Zażądaj kapitulacji. Naraz możesz mieć 3 wasali. Wasal oddaje ci 25% dochodu, atakuje każdego, z kim walczysz, a jego ziemia liczy się do 90%. Gdy jego armia dogoni twoją, traci lojalność i może się zbuntować. Pomoc podnosi lojalność. Po minucie, przy 90% lojalności, możesz go za złoto wcielić do swojego państwa. Możesz też go po prostu zaatakować: nie broni się, a jego ziemia kosztuje tyle wojska co niczyja.</dd>
+      <dt>Bloki botów</dt><dd>Od około 3. minuty silne państwa podporządkowują sobie słabszych sąsiadów (najwyżej 2). Wasal bota ma granice w barwach zwierzchnika i koronę w jego kolorze, walczy razem z nim i płaci mu daninę. Osłab zwierzchnika, a jego wasale się zbuntują.</dd>
+      <dt>Herb</dt><dd>Ustawisz go w menu (przycisk obok barw) albo w grze: kliknij nazwę swojego państwa u góry → Zmień herb.</dd>
+      <dt>Rozkazy</dt><dd>Prawy klik na sojusznika lub wasala → Rozkaz: atakuj wskazane państwo albo broń się, przez 60 sekund. Sojusznik bez rozkazu robi, co chce, i może odmówić przy słabych relacjach. Wasal słucha zawsze.</dd>
+      <dt>Cel gry</dt><dd>Zajmij 90% lądu świata, licząc z wasalami (albo pokonaj wszystkie państwa). Przegrywasz, gdy stracisz całe terytorium.</dd>
+      <dt>Złoża (romby na mapie)</dt><dd>Ropa daje +12 złota/s, żyzne ziemie +15% przyrostu wojska. Należą do tego, kto zajmie pole.</dd>
+      <dt>Wydarzenia</dt><dd>Co 2–3 minuty: powstania w dużych państwach, gorączka złota, epidemie, ochotnicy.</dd>
+      <dt>Jak wygrać</dt><dd>Startuj na dużym kontynencie. Najpierw zajmuj szarą ziemię, potem buduj miasta i fabryki. Atakuj najsłabszych sąsiadów jednym mocnym uderzeniem. Na granicy z silnymi stawiaj bunkry i zawieraj z nimi sojusze.</dd>
+      <dt>1–6, B Z R X C G, M T N L</dt><dd>Budynki, desant i broń, mobilizacja, auto-budowa, ukrycie wiadomości. Esc anuluje, spacja to pauza.</dd>
+      <dt>Technologie (T)</dt><dd>Za złoto ulepszasz armię, gospodarkę, obronę i logistykę. Każda ma 3 poziomy.</dd>
+      <dt>Szpiedzy</dt><dd>Prawy klik na państwo → Wyślij szpiega (1k złota). Przez minutę kradnie złoto i dochód z ropy oraz wyburza budynki. Może zostać złapany.</dd>
+      <dt>Bomba głodowa (G)</dt><dd>Bardzo droga (20k). Trafione państwo traci połowę wojska, ziemia i budynki zostają.</dd>
+      <dt>Sankcje</dt><dd>Gdy ktoś cię zaatakuje albo ty jego, automatycznie nakładasz na niego sankcje. Zniesiesz je w panelu dyplomacji.</dd>
+    </dl>
+    <h3>Gospodarka i wojsko</h3>
+    <p style="color:#b4bec7;margin:0 0 6px">Wojsko rośnie samo, szybciej przy dużym terytorium i wielu miastach, aż do limitu. Atakując wroga płacisz tym więcej, im gęściej broni on swojej ziemi; góry i lasy są droższe. Sankcje innych państw obcinają dochód i przyrost.</p>
+    <h3>Budynki i broń</h3>
+    <div class="ics" id="helpIcs"></div>
+    <button id="helpX" class="primary">Wracam do gry</button>
+  </div>
+</div>
+
+<script src="net.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

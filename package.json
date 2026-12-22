@@ -1,0 +1,13 @@
+{
+  "name": "hegemon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hegemon: strategia terytorialna czasu rzeczywistego (solo i multiplayer)",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
