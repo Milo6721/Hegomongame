@@ -22,6 +22,7 @@
     <div class="st" title="Udział w lądzie świata"><span data-ic="land"></span><i class="lb">Ziemia</i><b id="sL">0%</b><small id="sLv" class="keep" title="Ziemia twoich wasali. Liczy się do 90% potrzebnych do wygranej" hidden></small></div>
     <div class="st" id="stP" hidden><span data-ic="plant"></span><i class="lb">Prąd</i><b id="sP">0/0</b><em id="sPi">+0/s</em></div>
     <div class="st" id="stB" hidden><span data-ic="bank"></span><i class="lb">Pożyczki</i><b id="sB">0/0</b><em id="sBi"></em></div>
+    <div class="st" id="stU" hidden><span data-ic="unrest"></span><i class="lb">Niepokoje</i><b id="sU">0%</b><em id="sUi"></em></div>
     <div class="st" id="stS" title="Państwa nakładające na ciebie sankcje i utracony dochód" hidden><span data-ic="sanction"></span><i class="lb">Sankcje</i><b id="sS">0</b><small id="sSp"></small></div>
   </div>
 
@@ -30,6 +31,7 @@
     <div class="sep"></div>
     <div id="time">0:00</div>
     <div id="wcT" title="Rada Świata"><span data-ic="council"></span><b>3:00</b></div>
+    <button class="cb" id="bMeet" title="Zwołaj zebranie (K): zaproponuj innym państwom wspólną decyzję"><span data-ic="meet"></span><b>Zebranie</b></button>
     <button class="cb" id="bPause" title="Pauza (spacja)" data-ic="pause"></button>
     <button class="cb on" data-sp="1" title="Prędkość ×1">1×</button>
     <button class="cb" data-sp="2" title="Prędkość ×2">2×</button>
@@ -156,6 +158,16 @@
   <button type="button" id="pwY" class="ok">Zezwól</button><button type="button" id="pwN">Odmów</button>
 </div>
 
+<div id="meet" class="ov" hidden>
+  <div class="card">
+    <div class="wch"><span data-ic="meet"></span><div><small id="mtN"></small><b>Zebranie</b></div></div>
+    <p id="mtP" class="wcp"></p>
+    <div id="mtO" class="wcol"></div>
+    <div id="mtT"></div>
+    <div id="mtV"></div>
+    <div class="hbtns"><button type="button" id="mtX" class="btn2">Anuluj</button><button type="button" id="mtGo" class="primary">Zwołaj</button></div>
+  </div>
+</div>
 <div id="council" class="ov" hidden>
   <div class="card">
     <div class="wch"><span data-ic="council"></span><div><small id="wcN"></small><b>Rada Świata</b></div></div>
@@ -174,11 +186,14 @@
       <dt>Klik za morzem</dt><dd>Desant okrętami z twojego wybrzeża (maks. 3 naraz).</dd>
       <dt>Prawy klik / przytrzymaj</dt><dd>Dyplomacja: sojusz, sankcje, pomoc, atak.</dd>
       <dt>Przeciągnij, kółko</dt><dd>Przesuwanie i przybliżanie mapy. Prawy przycisk (na telefonie dwa palce) zawsze przesuwa mapę.</dd>
-      <dt>Lotnisko (7) i Nalot (P)</dt><dd>Lotnisko to baza 5 bombowców. Wybierz Nalot i wskaż wrogie państwo: bombowce lecą naraz i niszczą fabryki, porty, silosy, miasta i inne budynki, a potem wracają. Jedno lotnisko może wysłać nalot co 30 s. Koszt 2,5k złota, bez sankcji świata. Tarcze wroga mogą zestrzelić część bombowców. Lotnisko zniszczy tylko atomówka lub bomba H, rakiety i szpiedzy nie dadzą mu rady.</dd>
+      <dt>Lotnisko (7) i Nalot (P)</dt><dd>Lotnisko to baza 5 bombowców. Wybierz Nalot i wskaż wrogie państwo: bombowce lecą naraz i niszczą fabryki, porty, silosy, miasta i inne budynki, a potem wracają. Jedno lotnisko może wysłać nalot co 30 s. Koszt 2,5k złota, bez sankcji świata. Tarcze wroga mogą zestrzelić część bombowców. Boty z lotniskiem też robią naloty i odpowiadają ciosem na cios, a zbombardowane szybko stawiają tarcze. Lotnisko zniszczy tylko atomówka lub bomba H, rakiety i szpiedzy nie dadzą mu rady.</dd>
       <dt>Elektrownia (8)</dt><dd>Pierwsza elektrownia zasila twój kraj: +15% dochodu. Każda kolejna to 2 łącza dla sąsiadów. Sąsiad prosi o prąd tylko raz: gdy zezwolisz, zostaje stałym klientem i płaci ci złotem co sekundę, dopóki sam nie odetniesz prądu. Gdy jesteście w wojnie albo jest sankcja, płaci 2× więcej. Jeśli zabraknie mu złota, jego miasta stoją bez prądu i zarabia o połowę mniej. Im dłużej kupuje, tym bardziej jest zależny. Gdy odetniesz mu prąd (panel państwa), ma blackout: dochód −50%, wolniejszy przyrost i słabszą obronę na 30–90 s. Wtedy najłatwiej go podbić.</dd>
       <dt>Bank (9) i pożyczki</dt><dd>Gdy masz bank, inne państwa (częściej małe) proszą o pożyczkę. Zezwalasz albo odmawiasz. Pożyczone złoto musi wrócić 2× większe. Po 45 s możesz w każdej chwili kliknąć „Zażądaj zwrotu” w panelu państwa (albo w swoim panelu, licznik „Pożyczki” u góry). Jeśli dłużnik ma złoto, płaci od razu. Jeśli nie ma, oddaje ci połowę swojej ziemi razem z budynkami. Każdy bank to 3 pożyczki naraz.</dd>
       <dt>Multiplayer</dt><dd>W menu wybierz zakładkę Multiplayer. Szybka gra dobiera cię z innymi (2 do 4 osób) i dokłada boty. Utwórz pokój, żeby zagrać ze znajomymi: wyślij im kod albo link. Tryb Razem przeciw botom: gracze są w stałym sojuszu i wygrywają wspólnie. Tryb Każdy na każdego: wygrywa pierwszy, kto zajmie 90% lądu. Enter otwiera czat. W grze wieloosobowej nie ma pauzy ani przyspieszania, a Rada Świata głosuje bez zatrzymywania gry.</dd>
       <dt>Cuda świata</dt><dd>Od 4. minuty co 5 minut pojawia się różowy kwadrat, czyli cud świata (najwyżej 3). Kto ma tę ziemię, zarabia o 20% więcej. Zdobądź go atakiem albo desantem. Bomby go nie niszczą, a przejmuje go ten, kto zajmie ziemię.</dd>
+      <dt>Zebranie (K)</dt><dd>Złoty przycisk „Zebranie” przy zegarze. Za 800 złota zwołujesz przedstawicieli państw i przedstawiasz jedną sprawę: koalicję przeciw wybranemu państwu, wspólne sankcje, pakt o nieagresji, prośbę o złoto albo zniesienie sankcji wobec ciebie. Gra stoi, a każde państwo samo decyduje, czy się zgodzi. Chętniej zgadzają się przyjaciele i wrogowie celu. Zebranie możesz zwołać co 2 minuty. W multiplayerze gra się nie zatrzymuje, a inni gracze dostają pytanie z przyciskami.</dd>
+      <dt>Propaganda (O)</dt><dd>Wskaż sąsiednie państwo (albo prawy klik → Propaganda). Każda akcja za 1,5k złota podnosi tam poparcie dla ciebie. Przy 100% przygraniczne ziemie, także z miastami i budynkami, ogłaszają niepodległość i przyłączają się do ciebie, a część żołnierzy przechodzi na twoją stronę. Ile trzeba akcji, zależy od morale celu: wojny, bomby, sankcje, głód i niepokoje je obniżają. Poparcie powoli wygasa. Pokonany może próbować odbić te ziemie.</dd>
+      <dt>Niepokoje i bunty</dt><dd>Gdy masz ponad 15% lądu świata, rośnie pasek Niepokoje. Przy 100% najodleglejsza prowincja ogłasza niepodległość i powstaje nowe państwo, które zabiera część twojego wojska. Miasta, bunkry i stolica pilnują ziemi w promieniu 13 pól, więc buduj je także daleko od stolicy. Sankcje przyspieszają niepokoje.</dd>
       <dt>Rada Świata</dt><dd>Co 3 minuty gra staje i zbiera się Rada. Do wyboru są 3 rezolucje, np. embargo na lidera, zakaz atomu, rozejm, rozbrojenie albo zniesienie sankcji. Każde państwo ma 1 głos i 1 za każde 10% lądu, twoi wasale głosują jak ty. Możesz przekupić delegatów: +2 głosy za 1000, kolejne +2 za 2000 i +3 za 3000. Licznik do sesji jest u góry obok zegara.</dd>
       <dt>Salwa (R)</dt><dd>Gdy masz silos: przeciągnij ze swojej ziemi na wrogie państwo i puść. 5 rakiet leci w 5 różnych miast (potem w fabryki, silosy i tarcze). Koszt 4,5k złota, bez sankcji świata. Przeciąganie przełączysz przyciskiem obok suwaka siły ataku.</dd>
       <dt>Wasale</dt><dd>Prawy klik na słabsze państwo → Zażądaj kapitulacji. Naraz możesz mieć 3 wasali. Wasal oddaje ci 25% dochodu, atakuje każdego, z kim walczysz, dołącza do twojej salwy (3 rakiety z silosu albo 2 ze stolicy za 600 złota) i nalotu (2 bombowce ze stolicy za 700 złota, płaci ze swojego skarbu), a jego ziemia liczy się do 90%. Gdy jego armia dogoni twoją, traci lojalność i może się zbuntować. Pomoc podnosi lojalność. Po minucie, przy 90% lojalności, możesz go za złoto wcielić do swojego państwa. Możesz też go po prostu zaatakować: nie broni się, a jego ziemia kosztuje tyle wojska co niczyja.</dd>

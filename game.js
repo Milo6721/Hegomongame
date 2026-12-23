@@ -88,6 +88,9 @@ const ICONS = {
   shield: [['M12 2.8l8 3v6.4c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V5.8zM8.6 12l2.4 2.4 4.6-4.8']],
   rankI: [['M4.5 20V12M10 20V5M15.5 20v-6M21 20V9M2.5 20.5h20']],
   retreat: [['M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11']],
+  unrest: [['M12 2.6c.9 3.1 4.4 4.6 4.4 9a4.4 4.4 0 0 1-8.8 0c0-2.2 1.1-3.5 2.2-4.4 0 1.7.9 2.8 2.2 2.8 0-2.8-1.1-4.4 0-7.4zM8 21h8M9.5 17.8h5']],
+  prop: [['M3.5 9.5v5h3l8 4.5v-14l-8 4.5zM6.5 14.5l1.4 5h2.4l-1.2-5M17.5 9a3.6 3.6 0 0 1 0 6M19.8 6.5a7.2 7.2 0 0 1 0 11']],
+  meet: [['M12 9.5a6.5 3 0 1 0 0 .01zM5.5 12.5v3.2c0 1.7 2.9 3 6.5 3s6.5-1.3 6.5-3v-3.2M12 2.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM4.4 5.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM19.6 5.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z']],
   skull: [['M12 3c-4.7 0-8 3.2-8 7.4 0 2.6 1.3 4.4 3 5.4V19h10v-3.2c1.7-1 3-2.8 3-5.4C20 6.2 16.7 3 12 3zM9 11.5h.01M15 11.5h.01M10 19v2M14 19v2']],
 };
 const PATHS = {};
@@ -187,11 +190,12 @@ const BLD = {
 const WPN = {
   para: { n: 'Desant', ic: 'para', c: 1200, R: 5, v: 55, k: 'B', p: 0, free: true, d: 'Samolot zrzuca 25% twojego wojska w dowolne miejsce, także za morzem. Nie potrzeba silosu ani granicy' },
   missile: { n: 'Rakieta', ic: 'missile', c: 900, R: 4, v: 70, k: 'Z', p: .6, d: 'Niszczy budynki i wojsko w promieniu 4 pól' },
-  salvo: { n: 'Salwa', ic: 'salvo', c: 4500, R: 4, v: 70, k: 'R', p: .6, d: '5 rakiet naraz w różne miasta wskazanego państwa, bez sankcji świata. Skrót: przeciągnij ze swojej ziemi na wroga. Ma ją tylko gracz' },
-  raid: { n: 'Nalot', ic: 'bomber', c: 2500, R: 3, v: 34, k: 'P', p: 0, free: true, d: '5 bombowców z lotniska niszczy fabryki, porty, silosy, miasta i inne budynki wskazanego państwa. Bez sankcji świata. Tarcze mogą zestrzelić część maszyn. Ma je tylko gracz' },
+  salvo: { n: 'Salwa', ic: 'salvo', c: 4500, R: 4, v: 70, k: 'R', p: .6, d: '5 rakiet naraz w różne miasta wskazanego państwa, bez sankcji świata. Skrót: przeciągnij ze swojej ziemi na wroga. Boty też jej używają, zwłaszcza w odwecie' },
+  raid: { n: 'Nalot', ic: 'bomber', c: 2500, R: 3, v: 34, k: 'P', p: 0, free: true, d: '5 bombowców z lotniska niszczy fabryki, porty, silosy, miasta i inne budynki wskazanego państwa. Bez sankcji świata. Tarcze mogą zestrzelić część maszyn. Boty z lotniskiem też robią naloty' },
   nuke: { n: 'Atomówka', ic: 'nuke', c: 7000, R: 13, v: 42, k: 'X', p: .42, d: 'Wypala ziemię w promieniu 13 pól. Świat odpowie sankcjami' },
   hbomb: { n: 'Bomba H', ic: 'hbomb', c: 18000, R: 24, v: 32, k: 'C', p: .28, d: 'Bomba wodorowa, promień 24 pól. Ostateczny argument' },
   starve: { n: 'Głodowa', ic: 'starve', c: 20000, R: 9, v: 60, k: 'G', p: 0, free: true, d: 'Bomba głodowa: trafione państwo traci połowę wojska. Ziemia i budynki zostają. Ma ją tylko gracz, nie potrzeba silosu' },
+  prop: { n: 'Propaganda', ic: 'prop', c: 1500, R: 7, v: 1, k: 'O', p: 0, free: true, d: 'Wskaż sąsiednie państwo: rośnie tam poparcie dla ciebie. Przy 100% przygraniczne ziemie razem z miastami ogłaszają niepodległość i przyłączają się do ciebie. Wojny, bomby i sankcje obniżają morale celu i przyspieszają sprawę' },
   omega: { n: 'Omega', ic: 'omega', c: 0, R: 7, v: 75, k: 'V', p: 0, secret: true, d: 'Tajna broń (kod 2137): całkowicie usuwa trafione państwo. Jego ziemia staje się wolna, bez sankcji' },
 };
 const FORT_R = 9, SAM_R = 32, MOBIL_CD = 12;
@@ -403,6 +407,8 @@ function mkNation(id, name, col, isP, pers) {
   buildLut(n);
   return n;
 }
+const REB_N = 3; // uśpione miejsca na państwa rebeliantów
+function mkDorm(id) { const n = mkNation(id, '—', '#8a8f98', false, 'def'); n.alive = false; n.dorm = true; n.troops = 0; n.gold = 0; return n; }
 function buildLut(n) {
   const L = new Uint32Array(144), B = new Uint32Array(144), Hh = new Uint32Array(144);
   const [r0, g0, b0] = n.rgb, lc = n.vas && S.nat[n.vas] ? S.nat[n.vas].rgb.map(v => Math.min(255, v * .9 + 60)) : null; // wasal: granice w barwie zwierzchnika
@@ -692,6 +698,7 @@ function nearestSilo(a, tx, ty) {
 function launchWeapon(a, type, tx, ty) {
   const A = S.nat[a], w = WPN[type];
   if ((type === 'nuke' || type === 'hbomb') && S.wc.ban > S.time) return `Rada Świata zakazała broni atomowej: jeszcze ${Math.ceil(S.wc.ban - S.time)} s`;
+  if (type === 'prop') { const ti = (ty | 0) * G.W + (tx | 0); return propaganda(a, S.owner[ti] || nationNear(tx, ty, 3), tx, ty); }
   if (type !== 'omega' && truceErr()) { const o0 = S.owner[(ty | 0) * G.W + (tx | 0)]; if (o0 > 0 && o0 !== a && !ownVassal(a, o0)) return truceErr(); }
   if (type === 'para') {
     const ti = (ty | 0) * G.W + (tx | 0), o = S.owner[ti];
@@ -714,7 +721,7 @@ function launchWeapon(a, type, tx, ty) {
     A.gold -= w.c;
     const sx = (A.dx ?? A.lx), sy = (A.dy ?? A.ly), d = Math.hypot(tx - sx, ty - sy);
     S.missiles.push({ a, type, sx, sy, tx, ty, t: 0, dur: Math.max(1.6, d / w.v), trail: [], icpt: -1, sam: null, o, h: Math.min(60, d * .28 + 6) });
-    autoSanc(a, o); addRel(a, o, -30); S.nat[o].lastAtkBy = a; if (HUM(a)) { S.nat[o].hitByP = true; onP(a, () => markWar(o)); }
+    noteStrike(a, o, tx, ty); autoSanc(a, o); addRel(a, o, -30); S.nat[o].lastAtkBy = a; if (HUM(a)) { S.nat[o].hitByP = true; onP(a, () => markWar(o)); }
     sfx('launch'); return null;
   }
   if (type === 'omega') {
@@ -741,14 +748,90 @@ function launchWeapon(a, type, tx, ty) {
   if (o > 0 && o !== a) { autoSanc(a, o); addRel(a, o, type === 'missile' ? -12 : -40); S.nat[o].lastAtkBy = a; if (HUM(a)) { S.nat[o].hitByP = true; onP(a, () => markWar(o)); } }
   return null;
 }
+function noteStrike(a, o, x, y) { // kto i gdzie ostatnio uderzył w państwo o
+  if (!(o > 0) || !a || a === o || !S.nat[o]) return;
+  const T = S.nat[o]; T.bombed = (S.time - (T.bombT || -1e9) < 150 ? T.bombed || 0 : 0) + 1; T.bombT = S.time; T.bombX = x; T.bombY = y;
+  if (!T.isP) { T.strikeBy = a; T.strikeT = S.time; }
+}
 function pushMissile(a, type, silo, tx, ty, o, sv) {
   const w = WPN[type], sx = silo.x + .5, sy = silo.y + .5, d = Math.hypot(tx - sx, ty - sy), dur = Math.max(1.6, d / w.v);
   const m = { a, type, sx, sy, tx, ty, t: 0, dur, trail: [], icpt: -1, sam: null, o, h: Math.min(60, d * .28 + 6), sv };
+  noteStrike(a, o, tx, ty);
   for (const b of S.bld) {
     if (b.type !== 'sam' || !b.owner || b.owner === a || isAllied(a, b.owner) || b.cd > S.time) continue;
     if ((b.x - tx) ** 2 + (b.y - ty) ** 2 <= SAM_R * SAM_R) { b.cd = S.time + 5; if (rnd() < w.p) { m.icpt = .78 + rnd() * .1; m.sam = b; break; } }
   }
   S.missiles.push(m);
+}
+/* ---------------- propaganda: przygraniczne ziemie przechodzą na twoją stronę ---------------- */
+const PROP = { cd: 12, dec: .35 };
+function moraleOf(T) { // 5–95: wojny, bomby, sankcje, głód i niepokoje je obniżają
+  let m = 80 - (T.fat || 0) * .4;
+  if (T.bombT && S.time - T.bombT < 150) m -= Math.min(25, (T.bombed || 0) * 5);
+  m -= Math.min(20, (T.sancBy || 0) * 4);
+  if (T.troops < T.maxT * .3) m -= 15;
+  if (blackout(T)) m -= 10;
+  if (T.unrest) m -= T.unrest / 4;
+  if (S.wc && S.wc.emb === T.id && S.wc.embT > S.time) m -= 10;
+  return clamp(Math.round(m), 5, 95);
+}
+const moraleWord = m => (m >= 70 ? 'wysokie' : m >= 45 ? 'średnie' : m >= 25 ? 'niskie' : 'bardzo niskie');
+const propOf = (T, a) => (T.prop && T.prop[a]) || 0;
+function propErr(a, o) {
+  const A = S.nat[a];
+  if (!o || o === a || !S.nat[o] || !S.nat[o].alive) return 'Wskaż obce państwo';
+  const T = S.nat[o];
+  if (T.vas === a) return `${T.name} to twój wasal`;
+  if (isAllied(a, o)) return `${T.name} to twój sojusznik`;
+  if (MP.on && MP.mode === 'coop' && T.isP) return 'To twój sojusznik z drużyny';
+  if (S.adj[a * S.NN + o] <= 0) return `Propaganda działa tylko na sąsiadów: ${T.name} nie graniczy z tobą`;
+  if ((A.propCd || 0) > S.time) return `Drukarnie pracują: jeszcze ${Math.ceil(A.propCd - S.time)} s`;
+  if (A.gold < WPN.prop.c) return `Propaganda kosztuje ${fmt(WPN.prop.c)} złota, brakuje ${fmt(WPN.prop.c - A.gold)}`;
+  return null;
+}
+function propaganda(a, o, x, y) {
+  const e = propErr(a, o); if (e) return e;
+  const A = S.nat[a], T = S.nat[o], mo = moraleOf(T);
+  A.gold -= WPN.prop.c; A.propCd = S.time + PROP.cd;
+  T.prop = T.prop || {}; T.prop[a] = (T.prop[a] || 0) + 16 + (100 - mo) * .55 + clamp(rel(o, a) / 5, -6, 10);
+  addRel(a, o, -4);
+  S.fx.push({ k: 'ping', x, y, t: 0, dur: .8 });
+  if (T.prop[a] >= 100) return defect(a, o, x, y, mo);
+  const pc = Math.round(T.prop[a]);
+  onP(a, () => { log(`Propaganda w ${nm(T)}: poparcie dla ciebie ${pc}% (morale ${moraleWord(mo)}). Przy 100% przygraniczne ziemie przejdą na twoją stronę`, 'dip', 'prop', null, 8); sfx('click'); });
+  onP(o, () => log(`${nm(A)} szerzy propagandę w twoim kraju: poparcie ${pc}%. Przy 100% stracisz przygraniczne ziemie`, 'bad', 'prop', null, 9));
+  return null;
+}
+function defect(a, o, x, y, mo) {
+  const A = S.nat[a], T = S.nat[o], W = G.W, own = S.owner, b = T.bb;
+  let seed = -1, bd = 1e18;
+  for (let yy = Math.max(1, b.y0); yy <= Math.min(G.H - 2, b.y1); yy++) for (let xx = Math.max(1, b.x0); xx <= Math.min(W - 2, b.x1); xx++) {
+    const i = yy * W + xx; if (own[i] !== o || i === T.cap) continue;
+    if (own[i - 1] !== a && own[i + 1] !== a && own[i - W] !== a && own[i + W] !== a) continue;
+    const d = (xx - x) ** 2 + (yy - y) ** 2; if (d < bd) { bd = d; seed = i; }
+  }
+  if (seed < 0) { T.prop[a] = 90; return `${T.name} nie graniczy już z tobą lądem`; }
+  const boost = 1 + (60 - mo) / 100, maxN = Math.round(clamp(T.cells * .12 * boost, 20, 800)), Rr = clamp(Math.sqrt(T.cells) * .28 * boost, 6, 18);
+  const sx = seed % W, sy = (seed / W) | 0, cells = [seed], seen = new Set(cells);
+  for (let h = 0; h < cells.length && cells.length < maxN; h++) {
+    const i = cells[h];
+    for (const j of [i - 1, i + 1, i - W, i + W]) {
+      if (j < 0 || j >= G.N || seen.has(j)) continue; seen.add(j);
+      const xx = j % W, yy = (j / W) | 0;
+      if (Math.abs(xx - i % W) > 1 || own[j] !== o || j === T.cap || Math.hypot(xx - sx, yy - sy) > Rr) continue;
+      cells.push(j); if (cells.length >= maxN) break;
+    }
+  }
+  const frac = cells.length / Math.max(1, T.cells); let nb = 0;
+  quietB = true; try { for (const j of cells) { if (S.bAt.has(j)) nb++; setOwner(j, a); } } finally { quietB = false; }
+  const lost = T.troops * frac; T.troops -= lost; A.troops += lost * .5;
+  T.prop[a] = 0; addRel(a, o, -15); recount(); S.dirty = true; S.bDirty = true;
+  const ax = sx + .5, ay = sy + .5, bt = nb ? ` razem z budynkami (${nb})` : '';
+  S.fx.push({ k: 'ping', x: ax, y: ay, t: 0, dur: 1.2 });
+  onP(a, () => { log(`Propaganda działa! ${cells.length} pól ${nm(T)}${bt} ogłasza niepodległość i przyłącza się do ciebie. Przechodzi też ${fmt(lost * .5)} żołnierzy`, 'good', 'prop', [['Pokaż', '', camAct(ax, ay)]], 12); sfx('ping'); });
+  onP(o, () => { log(`Propaganda ${nm(A)}: ${cells.length} pól${bt} ogłasza niepodległość i przechodzi do ${nm(A)}. Możesz je odbić`, 'bad', 'prop', [['Pokaż', '', camAct(ax, ay)]], 14); sfx('alert'); });
+  if (!T.isP && rnd() < .25 && T.troops > 300) T.retake = { by: a, at: S.time + 4 + rnd() * 10 };
+  return null;
 }
 /* salwa (tylko gracz): 5 zwykłych rakiet w różne miasta jednego państwa */
 const SALVO_N = 5, SALVO_CD = 8, SALVO_PRIO = ['city', 'factory', 'silo', 'sam', 'port', 'fort'];
@@ -769,31 +852,35 @@ function salvoTargets(o, x, y) {
 }
 function fireSalvo(o, x, y) {
   const e = salvoErr(o); if (e) return e;
-  const p = P(), n = S.nat[o], T = salvoTargets(o, x, y), W = G.W;
+  const n = S.nat[o], sv = salvoCore(S.pid, o, x, y);
+  autoSanc(S.pid, o); addRel(S.pid, o, -20); n.lastAtkBy = S.pid; n.hitByP = true; markWar(o);
+  const vx = vassalJoin('salvo', S.pid, o, x, y, sv);
+  hint(`Salwa: ${SALVO_N} rakiet leci na ${n.name}${vx ? `, wasale dokładają ${vx}` : ''}`);
+  return null;
+}
+function salvoCore(a, o, x, y) {
+  const n = S.nat[o], T = salvoTargets(o, x, y), W = G.W;
   const far = (i, d) => T.every(q => Math.hypot(q[0] - i % W, q[1] - ((i / W) | 0)) > d);
   if (T.length < SALVO_N && n.cap >= 0 && S.owner[n.cap] === o && far(n.cap, 2)) T.push([n.cap % W + .5, ((n.cap / W) | 0) + .5]);
   for (let k = 0; k < 12 && T.length < SALVO_N; k++) { const i = sampleOwn(n, j => far(j, 9 - k * .7)); if (i >= 0) T.push([i % W + .5, ((i / W) | 0) + .5]); }
   while (T.length < SALVO_N) T.push([n.lx, n.ly]);
-  const silos = S.bld.filter(b => b.owner === S.pid && b.type === 'silo' && b.cd <= S.time).sort((q, r) => Math.hypot(q.x - x, q.y - y) - Math.hypot(r.x - x, r.y - y)).slice(0, SALVO_N);
-  p.gold -= WPN.salvo.c;
-  const sv = { a: S.pid, o, left: SALVO_N, bld: 0, icpt: 0 };
-  T.forEach((q, j) => { const b = silos[j % silos.length]; b.cd = S.time + SALVO_CD; S.salvoQ.push({ a: S.pid, at: S.time + j * .24, silo: { x: b.x, y: b.y }, tx: q[0], ty: q[1], sv }); });
-  autoSanc(S.pid, o); addRel(S.pid, o, -20); n.lastAtkBy = S.pid; n.hitByP = true; markWar(o);
-  const vx = vassalJoin('salvo', o, x, y, sv);
-  hint(`Salwa: ${SALVO_N} rakiet leci na ${n.name}${vx ? `, wasale dokładają ${vx}` : ''}`);
-  return null;
+  const silos = S.bld.filter(b => b.owner === a && b.type === 'silo' && b.cd <= S.time).sort((q, r) => Math.hypot(q.x - x, q.y - y) - Math.hypot(r.x - x, r.y - y)).slice(0, SALVO_N);
+  S.nat[a].gold -= WPN.salvo.c;
+  const sv = { a, o, left: SALVO_N, bld: 0, icpt: 0 };
+  T.forEach((q, j) => { const b = silos[j % silos.length]; b.cd = S.time + SALVO_CD; S.salvoQ.push({ a, at: S.time + j * .24, silo: { x: b.x, y: b.y }, tx: q[0], ty: q[1], sv }); });
+  return sv;
 }
 function stepSalvo() {
   for (let j = 0; j < S.salvoQ.length; j++) {
     const q = S.salvoQ[j]; if (q.at > S.time) continue;
     S.salvoQ.splice(j--, 1);
-    pushMissile(q.a || S.pid, 'missile', q.silo, q.tx, q.ty, q.sv.o, q.sv); sfx('launch', .55);
+    pushMissile(q.a || S.pid, 'missile', q.silo, q.tx, q.ty, q.sv.o, q.sv); onP(q.a, () => sfx('launch', .55));
   }
 }
 /* wasale dołączają do salwy i nalotu zwierzchnika: rakiety ze swoich silosów
    (albo 2 ze stolicy za 600 złota), bombowce startują z ich stolic (2 na wasala, 700 złota) */
 const VJ = { salvo: { silo: 3, cap: 2, c: 600 }, raid: { n: 2, c: 700 } };
-function vassalJoin(kind, o, x, y, grp) {
+function vassalJoin(kind, a, o, x, y, grp) {
   const T = S.nat[o], W = G.W; let add = 0;
   const tgts = k => { // budynki celu, potem losowe pola jego ziemi
     const L = S.bld.filter(b => b.owner === o).sort(() => rnd() - .5).slice(0, k).map(b => [b.x + .5, b.y + .5]);
@@ -801,8 +888,8 @@ function vassalJoin(kind, o, x, y, grp) {
     while (L.length < k) L.push([T.lx, T.ly]);
     return L;
   };
-  for (const v of vassals()) {
-    if (!v.alive || v.id === o || v.loy < 30 || v.cells < 15) continue; // wasal bliski buntu odmawia
+  for (const v of vassalsOf(a)) {
+    if (!v.alive || v.id === o || v.loy < 30 || v.cells < 15 || isAllied(v.id, o)) continue; // wasal bliski buntu odmawia
     const cx = v.cap >= 0 && S.owner[v.cap] === v.id ? v.cap % W : Math.floor(v.lx), cy = v.cap >= 0 && S.owner[v.cap] === v.id ? (v.cap / W) | 0 : Math.floor(v.ly);
     if (kind === 'salvo') {
       const silos = S.bld.filter(b => b.owner === v.id && b.type === 'silo' && b.cd <= S.time);
@@ -814,14 +901,7 @@ function vassalJoin(kind, o, x, y, grp) {
     } else {
       if (v.gold < VJ.raid.c) continue;
       v.gold -= VJ.raid.c; const ax = cx + .5, ay = cy + .5;
-      tgts(VJ.raid.n).forEach((q, j) => {
-        const pl = { a: v.id, ax, ay, tx: q[0], ty: q[1], wait: .5 + j * .25, t: 0, dur: Math.max(2.4, Math.hypot(q[0] - ax, q[1] - ay) / WPN.raid.v), back: false, rd: grp, down: -1, sam: null, trail: [] };
-        for (const b of S.bld) {
-          if (b.type !== 'sam' || !b.owner || b.owner === v.id || isAllied(v.id, b.owner) || b.cd > S.time) continue;
-          if ((b.x - q[0]) ** 2 + (b.y - q[1]) ** 2 <= SAM_R * SAM_R) { b.cd = S.time + 4; if (rnd() < .3) { pl.down = .74 + rnd() * .18; pl.sam = b; } break; }
-        }
-        S.planes.push(pl);
-      });
+      tgts(VJ.raid.n).forEach((q, j) => planeOut(v.id, ax, ay, q, .5 + j * .25, grp));
       grp.left += VJ.raid.n; grp.vas = (grp.vas || 0) + VJ.raid.n; add += VJ.raid.n;
     }
     addRel(v.id, o, -10); v.loy = Math.max(0, v.loy - 2);
@@ -832,6 +912,7 @@ function salvoDone(sv) { // jeden wspólny meldunek po ostatniej rakiecie
   if (--sv.left > 0) return;
   const n = S.nat[sv.o], tot = SALVO_N + (sv.vas || 0), hit = tot - sv.icpt;
   onP(sv.a || S.pid, () => log(`Salwa na ${nm(n)}${sv.vas ? ` (z wasalami)` : ''}: ${hit} z ${tot} trafia, zniszczone budynki: ${sv.bld}${sv.icpt ? `, zestrzelone rakiety: ${sv.icpt}` : ''}`, hit ? 'good' : 'bad', 'salvo', null, 9));
+  if (!HUM(sv.a)) onP(sv.o, () => log(`Salwa ${nm(S.nat[sv.a])}: ${hit} z ${tot} rakiet trafia, tracisz budynki: ${sv.bld}${sv.icpt ? `. Tarcze strąciły ${sv.icpt}` : ''}`, hit ? 'bad' : 'good', 'salvo', null, 9));
 }
 /* ---------------- elektrownie i sprzedaż prądu ---------------- */
 const PW_PER = 2, PW_REQ_T = 20, PW_DEP_T = 180;
@@ -1092,6 +1173,117 @@ function openCouncil() {
   S.paused = true; if (aim) { for (const q of ptrs.values()) if (q.aim) q.aim = 'x'; aimEnd(); }
   $('council').hidden = false; renderCouncil(); sfx('alert', .5);
 }
+/* ---------------- zebranie zwołane przez gracza (mini Rada) ---------------- */
+const MEET = {
+  coal: { n: 'Koalicja wojenna', ic: 'attack', tg: true, d: t => `Kto się zgodzi, przez 3 minuty atakuje ${t} i nie napada na ciebie` },
+  sanc: { n: 'Wspólne sankcje', ic: 'sanction', tg: true, d: t => `Kto się zgodzi, nakłada sankcje na ${t}` },
+  peace: { n: 'Pakt o nieagresji', ic: 'ally', d: () => 'Kto się zgodzi, przez 4 minuty cię nie zaatakuje i wycofuje obecne ataki na ciebie' },
+  aid: { n: 'Prośba o pomoc', ic: 'aid', d: () => 'Kto się zgodzi, przysyła ci część swojego skarbu (do 15%)' },
+  lift: { n: 'Zniesienie sankcji', ic: 'release', d: () => 'Kto nakłada na ciebie sankcje i się zgodzi, znosi je' },
+};
+const MEET_C = 800, MEET_CD = 120, MEET_T = 180;
+let MT = null;
+function meetLeader(a) { let b = 0, bc = -1; for (const n of S.nat) if (n && n.alive && n.id !== a && !isAllied(a, n.id) && n.cells > bc) { bc = n.cells; b = n.id; } return b; }
+function meetErr(a, k, t) {
+  const A = S.nat[a];
+  if (!MEET[k]) return 'Wybierz sprawę';
+  if ((A.meetCd || 0) > S.time) return `Kolejne zebranie za ${Math.ceil(A.meetCd - S.time)} s`;
+  if (A.gold < MEET_C) return `Zebranie kosztuje ${fmt(MEET_C)} złota`;
+  if (MEET[k].tg) { const T = S.nat[t]; if (!T || !T.alive || t === a || isAllied(a, t)) return 'Wskaż państwo, przeciw któremu ma być decyzja'; }
+  if (k === 'lift' && !S.nat.some(n => n && n.alive && n.id !== a && sancOn(n.id, a))) return 'Nikt nie nakłada na ciebie sankcji';
+  return null;
+}
+function meetPref(n, a, k, t) { // >0: zgoda
+  const A = S.nat[a], r = rel(n.id, a) / 25 + (isAllied(n.id, a) ? 1.5 : 0) + (rnd() - .5) * 1.2;
+  if (k === 'coal' || k === 'sanc') {
+    const T = S.nat[t]; if (isAllied(n.id, t) || n.vas === t) return -9;
+    let v = r * .6 - rel(n.id, t) / 25 + T.cells / S.land * 8 + (S.adj[n.id * S.NN + t] > 0 ? .4 : 0) + (T.cells / S.land > .2 ? 1 : 0);
+    if (k === 'coal' && n.troops < T.troops * .3) v -= 1;
+    return v - (k === 'coal' ? 1.4 : .8);
+  }
+  if (k === 'peace') return r + (A.troops > n.troops ? .6 : -.3) - (n.pers === 'aggr' ? .8 : 0) - (S.attacks.some(q => q.a === n.id && q.t === a) ? .7 : 0) - 1.1;
+  if (k === 'aid') return r * 1.2 - (n.gold < 800 ? 9 : 0) - .9;
+  if (k === 'lift') return r - (A.cells / S.land > .3 ? 1 : 0) - .2;
+  return -9;
+}
+function meetApply(n, a, k, t) { // n się zgodził; zwraca przysłane złoto
+  const A = S.nat[a];
+  if (k === 'coal') { n.coal = { t, end: S.time + MEET_T }; n.pact = { w: a, end: S.time + MEET_T }; addRel(n.id, t, -25); addRel(n.id, a, 8); }
+  else if (k === 'sanc') { S.sanc[n.id * S.NN + t] = 1; addRel(n.id, t, -12); addRel(n.id, a, 4); }
+  else if (k === 'peace') { n.pact = { w: a, end: S.time + 240 }; for (let j = S.attacks.length - 1; j >= 0; j--) { const q = S.attacks[j]; if (q.a === n.id && q.t === a) endAttack(q, j); } addRel(n.id, a, 6); }
+  else if (k === 'aid') { const g = Math.round(Math.min(n.gold * .15, 4000)); n.gold -= g; A.gold += g; addRel(n.id, a, 3); return g; }
+  else if (k === 'lift') { S.sanc[n.id * S.NN + a] = 0; addRel(n.id, a, 5); }
+  return 0;
+}
+function meetCall(k, t) {
+  const a = S.pid, A = P(); k = String(k); t = t | 0;
+  const e = meetErr(a, k, t); if (e) return e;
+  if (!MEET[k].tg) t = 0;
+  A.gold -= MEET_C; A.meetCd = S.time + MEET_CD;
+  const T = t ? S.nat[t] : null, M = MEET[k], what = `${M.n}${T ? ` przeciw ${nm(T)}` : ''}`;
+  const list = S.nat.filter(n => n && n.alive && n.id !== a && n.id !== t && (k !== 'lift' || sancOn(n.id, a))).sort((p, q) => q.cells - p.cells);
+  const res = []; let yes = 0, gold = 0, bots = 0;
+  for (const n of list) {
+    if (n.isP) { res.push([n.id, 2]); continue; }
+    bots++; const ok = n.vas === a || meetPref(n, a, k, t) > 0;
+    if (ok) { yes++; gold += meetApply(n, a, k, t); }
+    res.push([n.id, ok ? 1 : 0]);
+  }
+  calcSanctions();
+  const yesN = res.filter(q => q[1] === 1).map(q => nm(S.nat[q[0]]));
+  onP(a, () => log(`Zebranie: ${what}. ${yes ? `Zgoda: ${yes} z ${bots} (${yesN.slice(0, 5).join(', ')}${yesN.length > 5 ? '…' : ''})` : 'Nikt się nie zgodził'}${gold ? `. Pomoc: ${fmt(gold)} złota` : ''}`, yes ? 'good' : 'bad', 'meet', null, 12));
+  if (T && T.isP) onP(t, () => log(`${nm(A)} zwołuje zebranie przeciw tobie: ${M.n}. ${yes ? `Zgadzają się: ${yesN.slice(0, 5).join(', ')}` : 'Nikt się nie zgodził'}`, yes ? 'bad' : 'dip', 'meet', null, 12));
+  for (const n of list) if (n.isP) onP(n.id, () => log(`${nm(A)} zwołuje zebranie: ${what}. ${esc(M.d(T ? T.name : ''))}`, 'dip', 'meet', [
+    ['Zgadzam się', 'y', () => { const v = P(); if (!v.alive || !S.nat[a].alive || (T && !T.alive)) return; const g = meetApply(v, a, k, t); calcSanctions(); onP(a, () => log(`${nm(v)} zgadza się: ${M.n}${g ? ` i przysyła ${fmt(g)} złota` : ''}`, 'good', 'meet', null, 9)); }],
+    ['Odmawiam', 'n', () => { const v = P(); onP(a, () => log(`${nm(v)} odrzuca twoją propozycję: ${M.n}`, 'bad', 'meet', null, 8)); }]], 25));
+  return { res, yes, bots, gold, k, t };
+}
+function openMeet() {
+  if (!S || S.phase !== 'play' || S.over || !P() || !P().alive || MT || !$('council').hidden) return;
+  MT = { k: null, t: meetLeader(S.pid), res: null, paused: S.paused, shown: 0 };
+  if (!MP.on) S.paused = true;
+  if (aim) { for (const q of ptrs.values()) if (q.aim) q.aim = 'x'; aimEnd(); }
+  $('meet').hidden = false; renderMeet(); sfx('alert', .4);
+}
+function closeMeet() { if (!MT) return; clearTimeout(MT.tm); if (!MP.on) S.paused = MT.paused; MT = null; $('meet').hidden = true; }
+function renderMeet() {
+  const C = MT; if (!C || !S) return;
+  const p = P();
+  if (C.res) {
+    const R = C.res, L = R.res, done = Math.min(C.shown, L.length), T = R.t ? S.nat[R.t] : null;
+    const eff = { coal: `Państwa koalicji ruszają na ${T ? esc(T.name) : ''} i przez 3 minuty cię nie zaatakują.`, sanc: `Nakładają sankcje na ${T ? esc(T.name) : ''}.`, peace: 'Przez 4 minuty cię nie zaatakują.', aid: `Dostajesz ${fmt(R.gold)} złota.`, lift: 'Znoszą sankcje wobec ciebie.' }[R.k];
+    $('mtN').textContent = 'Głosowanie';
+    $('mtP').innerHTML = done < L.length ? `<b>${MEET[R.k].n}${T ? ` przeciw ${esc(T.name)}` : ''}</b>. Państwa decydują…` : !L.length ? 'Nikt nie przyszedł na zebranie.' : R.yes ? `<b>Zgoda: ${R.yes} z ${R.bots}.</b> ${eff}` : '<b>Nikt się nie zgodził.</b> Popraw relacje albo wybierz inną sprawę.';
+    $('mtO').innerHTML = ''; $('mtT').innerHTML = '';
+    $('mtV').innerHTML = `<div class="mtl">${L.map(([id, v], j) => { const n = S.nat[id], sh = j < done; return `<div class="mtr${sh ? (v === 1 ? ' y' : v === 0 ? ' n' : ' w') : ''}"><i style="background:${n.col}"></i><span>${esc(n.name)}</span><b>${!sh ? '…' : v === 1 ? svgI('ok', 'sm') + 'Za' : v === 0 ? svgI('close', 'sm') + 'Przeciw' : svgI('user', 'sm') + 'Gracz zdecyduje'}</b></div>`; }).join('')}</div>`;
+    $('mtGo').textContent = 'Wróć do gry'; $('mtGo').disabled = done < L.length; $('mtX').hidden = true;
+    return;
+  }
+  const cd = (p.meetCd || 0) - S.time;
+  $('mtN').textContent = `Koszt ${fmt(MEET_C)} złota · skarb ${fmt(p.gold)}`;
+  $('mtP').textContent = (MP.on ? 'Gra toczy się dalej. ' : 'Gra stoi. ') + 'Przedstaw jedną sprawę: każde państwo samo zdecyduje, czy się zgodzi. Chętniej zgadzają się przyjaciele i wrogowie twojego celu. Decyzja wiąże tylko tych, którzy powiedzą tak.';
+  $('mtO').innerHTML = Object.entries(MEET).map(([k, m]) => `<button type="button" class="wco${C.k === k ? ' on' : ''}" data-k="${k}">${svgI(m.ic)}<span><b>${m.n}</b><small>${esc(m.d(m.tg ? (S.nat[C.t] ? S.nat[C.t].name : 'wskazane państwo') : ''))}</small></span></button>`).join('');
+  const tg = C.k && MEET[C.k].tg ? S.nat.filter(n => n && n.alive && n.id !== S.pid && !isAllied(S.pid, n.id)).sort((a, b) => b.cells - a.cells).slice(0, 12) : [];
+  $('mtT').innerHTML = tg.length ? `<div class="mth">Przeciw komu?</div><div class="mtcs">${tg.map(n => `<button type="button" class="mtc${n.id === C.t ? ' on' : ''}" data-t="${n.id}"><i style="background:${n.col}"></i><span>${esc(n.name)}</span><small>${(n.cells / S.land * 100).toFixed(1).replace('.', ',')}%</small></button>`).join('')}</div>` : '';
+  $('mtV').innerHTML = cd > 0 ? `<p class="wcg">Kolejne zebranie możesz zwołać za ${Math.ceil(cd)} s</p>` : p.gold < MEET_C ? `<p class="wcg">Brakuje ${fmt(MEET_C - p.gold)} złota</p>` : '';
+  $('mtGo').textContent = 'Zwołaj'; $('mtGo').disabled = !C.k || cd > 0 || p.gold < MEET_C; $('mtX').hidden = false;
+}
+$('mtO').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || !MT || MT.res) return; MT.k = b.dataset.k; sfx('click'); renderMeet(); });
+$('mtT').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b || !MT || MT.res) return; MT.t = +b.dataset.t; sfx('click'); renderMeet(); });
+$('mtX').onclick = () => { sfx('click'); closeMeet(); };
+$('bMeet').onclick = () => openMeet();
+$('mtGo').onclick = () => {
+  if (!MT) return;
+  if (MT.res) { sfx('click'); closeMeet(); return; }
+  if (!MT.k) return;
+  const r = meetCall(MT.k, MT.t);
+  if (MP.c) { closeMeet(); hint('Zebranie zwołane. Odpowiedzi zobaczysz w wiadomościach'); return; }
+  if (typeof r === 'string') { hint(r, true); return; }
+  if (!r) return;
+  MT.res = r; MT.shown = 0;
+  const step = () => { if (!MT) return; MT.shown++; renderMeet(); if (MT.shown < r.res.length) { sfx('click', .3); MT.tm = setTimeout(step, 170); } else sfx(r.yes ? 'ping' : 'click'); };
+  step();
+};
 function wcMine(nb) { const p = P(), v = vassals(); return { own: wcVotes(p), vas: v.reduce((c, n) => c + wcVotes(n), 0), buy: WC_BUY.slice(0, nb ?? (WC ? WC.buy : 0)).reduce((c, q) => c + q[1], 0) }; }
 function renderCouncil() {
   if (REM()) return;
@@ -1160,7 +1352,8 @@ $('council').addEventListener('click', e => {
 
 /* lotnictwo (tylko gracz): 5 bombowców startuje z jednego lotniska */
 const RAID_N = 5, RAID_CD = 30, RAID_PRIO = ['factory', 'port', 'silo', 'city', 'sam', 'fort'];
-const airports = () => S.bld.filter(b => b.owner === S.pid && b.type === 'airport');
+const airportsOf = a => S.bld.filter(b => b.owner === a && b.type === 'airport');
+const airports = () => airportsOf(S.pid);
 function raidErr(o) {
   const p = P(), w = WPN.raid;
   if (!p.cnt.airport) return 'Nalot wymaga lotniska (klawisz 7)';
@@ -1184,23 +1377,26 @@ function raidTargets(o, x, y) {
 }
 function fireRaid(o, x, y) {
   const e = raidErr(o); if (e) return e;
-  const p = P(), n = S.nat[o], T = raidTargets(o, x, y);
-  const ap = airports().filter(b => b.cd <= S.time).sort((q, r) => Math.hypot(q.x - x, q.y - y) - Math.hypot(r.x - x, r.y - y))[0];
-  p.gold -= WPN.raid.c; ap.cd = S.time + RAID_CD;
-  const rd = { a: S.pid, o, left: RAID_N, bld: 0, down: 0 }, ax = ap.x + .5, ay = ap.y + .5;
-  T.forEach((q, j) => {
-    const dur = Math.max(2.4, Math.hypot(q[0] - ax, q[1] - ay) / WPN.raid.v);
-    const pl = { a: S.pid, ax, ay, tx: q[0], ty: q[1], wait: j * .2, t: 0, dur, back: false, rd, down: -1, sam: null, trail: [] };
-    for (const b of S.bld) { // tarcza wroga w zasięgu celu może zestrzelić bombowiec
-      if (b.type !== 'sam' || !b.owner || b.owner === S.pid || isAllied(S.pid, b.owner) || b.cd > S.time) continue;
-      if ((b.x - q[0]) ** 2 + (b.y - q[1]) ** 2 <= SAM_R * SAM_R) { b.cd = S.time + 4; if (rnd() < .3) { pl.down = .74 + rnd() * .18; pl.sam = b; } break; }
-    }
-    S.planes.push(pl);
-  });
+  const n = S.nat[o], rd = raidCore(S.pid, o, x, y);
   autoSanc(S.pid, o); addRel(S.pid, o, -18); n.lastAtkBy = S.pid; n.hitByP = true; markWar(o);
-  const vx = vassalJoin('raid', o, x, y, rd);
+  const vx = vassalJoin('raid', S.pid, o, x, y, rd);
   sfx('launch', .6); hint(`Nalot: ${RAID_N} bombowców leci na ${n.name}${vx ? `, wasale dokładają ${vx}` : ''}`);
   return null;
+}
+function planeOut(a, ax, ay, q, wait, rd) { // jeden bombowiec; tarcza wroga w zasięgu celu może go zestrzelić
+  const pl = { a, ax, ay, tx: q[0], ty: q[1], wait, t: 0, dur: Math.max(2.4, Math.hypot(q[0] - ax, q[1] - ay) / WPN.raid.v), back: false, rd, down: -1, sam: null, trail: [] };
+  for (const b of S.bld) {
+    if (b.type !== 'sam' || !b.owner || b.owner === a || isAllied(a, b.owner) || b.cd > S.time) continue;
+    if ((b.x - q[0]) ** 2 + (b.y - q[1]) ** 2 <= SAM_R * SAM_R) { b.cd = S.time + 4; if (rnd() < .3) { pl.down = .74 + rnd() * .18; pl.sam = b; } break; }
+  }
+  S.planes.push(pl); noteStrike(a, rd.o, q[0], q[1]);
+}
+function raidCore(a, o, x, y) {
+  const T = raidTargets(o, x, y), ap = airportsOf(a).filter(b => b.cd <= S.time).sort((q, r) => Math.hypot(q.x - x, q.y - y) - Math.hypot(r.x - x, r.y - y))[0];
+  S.nat[a].gold -= WPN.raid.c; ap.cd = S.time + RAID_CD;
+  const rd = { a, o, left: RAID_N, bld: 0, down: 0 };
+  T.forEach((q, j) => planeOut(a, ap.x + .5, ap.y + .5, q, j * .2, rd));
+  return rd;
 }
 const plPos = q => { const k = clamp(q.t, 0, 1), [x0, y0, x1, y1] = q.back ? [q.tx, q.ty, q.ax, q.ay] : [q.ax, q.ay, q.tx, q.ty]; return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, Math.atan2(y1 - y0, x1 - x0)]; };
 function stepPlanes(dt) {
@@ -1223,6 +1419,7 @@ function raidDone(rd) { // jeden meldunek po ostatnim bombowcu
   if (--rd.left > 0) return;
   const n = S.nat[rd.o];
   onP(rd.a || S.pid, () => log(`Nalot na ${nm(n)}${rd.vas ? ` (z ${rd.vas} bombowcami wasali)` : ''}: zniszczone budynki: ${rd.bld}${rd.down ? `, zestrzelone bombowce: ${rd.down}` : ''}`, rd.bld ? 'good' : 'bad', 'bomber', null, 9));
+  if (!HUM(rd.a)) onP(rd.o, () => log(`Nalot ${nm(S.nat[rd.a])}: tracisz budynki: ${rd.bld}${rd.down ? `. Tarcze strąciły bombowce: ${rd.down}` : ''}`, rd.bld ? 'bad' : 'good', 'bomber', null, 9));
 }
 function stepMissiles(dt) {
   for (let j = S.missiles.length - 1; j >= 0; j--) {
@@ -1809,6 +2006,13 @@ function second() {
   if (S.phase === 'play') { stepVassals(); wcSecond(); forHum(stepPower); forHum(stepBank); wonderSecond(); }
   if (S.phase === 'play') forHum(() => { stepSpies(); if (S.time % 12 < 1) flushSpyNews(); });
   if (S.phase === 'play') forHum(() => { if (S.auto && P().alive) botBuild(P(), PERS.def, true); });
+  if (S.phase === 'play') for (const h of humans()) stepUnrest(S.nat[h]);
+  if (S.phase === 'play') for (let k = 1; k < S.NN; k++) {
+    const n = S.nat[k]; if (!n.alive) continue;
+    let busy = 0; for (const q of S.attacks) if (q.a === k || q.t === k) busy++;
+    n.fat = Math.round(clamp((n.fat || 0) + Math.min(3, busy) * .5 - .15, 0, 100) * 10) / 10;
+    if (n.prop) for (const a in n.prop) { n.prop[a] -= PROP.dec; if (n.prop[a] <= 0 || !S.nat[a] || !S.nat[a].alive) delete n.prop[a]; }
+  }
   diplomacySecond();
   calcSanctions();
   if (S.radAny) {
@@ -1825,6 +2029,70 @@ function second() {
   }
   forHum(() => { const p = P(); if (p.alive && p.cells / S.land > S.st.peak) S.st.peak = p.cells / S.land; });
   checkEnd();
+}
+/* niepokoje: duże państwo bez miast i bunkrów w odległych prowincjach traci je w buncie */
+const UNR = { t0: .15, k: 6, cov: 13, mul: { easy: .5, norm: 1, hard: 1.3, brut: 1.6 } };
+function unrestPts(n) { // garnizony: miasta, bunkry i stolica
+  const pts = []; for (const b of S.bld) if (b.owner === n.id && (b.type === 'city' || b.type === 'fort')) pts.push([b.x, b.y]);
+  if (n.cap >= 0 && S.owner[n.cap] === n.id) pts.push([n.cap % G.W, (n.cap / G.W) | 0]);
+  return pts;
+}
+const ptDist = (pts, x, y) => { let d = 1e9; for (const q of pts) { const e = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (e < d) d = e; } return Math.sqrt(d); };
+function rebelSeed(n) { // najdalsza od garnizonów prowincja
+  const pts = unrestPts(n); let best = -1, bd = UNR.cov;
+  for (let k = 0; k < 260; k++) { const i = sampleOwn(n, j => j !== n.cap, 30); if (i < 0) continue; const d = ptDist(pts, i % G.W, (i / G.W) | 0); if (d > bd) { bd = d; best = i; } }
+  return best;
+}
+function stepUnrest(n) {
+  if (!n.alive || n.cells <= 0) return;
+  const D = DIFFS[CFG.diff], sh = n.cells / S.land, mul = UNR.mul[CFG.diff] || 1;
+  if (S.time < D.grace * .5 || sh < UNR.t0) { n.unrest = Math.max(0, (n.unrest || 0) - 1.5); n.unrC = 1; n.unrG = 0; return; }
+  if (S.time % 3 < 1 || n.unrC == null) {
+    const pts = unrestPts(n); let c = 0, t = 0;
+    for (let k = 0; k < 160; k++) { const i = sampleOwn(n, () => true, 25); if (i < 0) continue; t++; if (ptDist(pts, i % G.W, (i / G.W) | 0) <= UNR.cov) c++; }
+    n.unrC = t ? c / t : 1;
+  }
+  let g = (sh - UNR.t0) * UNR.k * mul * (1 - .8 * n.unrC);
+  if (n.sancBy) g *= 1.25;
+  n.unrG = Math.round(g * 10) / 10;
+  n.unrest = clamp((n.unrest || 0) + g, 0, 100);
+  if (n.unrest >= 75 && !n.unrWarn) {
+    n.unrWarn = true; const i = rebelSeed(n);
+    onP(n.id, () => { log(`Niepokoje w prowincjach: ${Math.round(n.unrest)}%. Ziemie daleko od miast i bunkrów mogą ogłosić niepodległość`, 'bad', 'unrest', i >= 0 ? [['Pokaż', '', camAct(i % G.W + .5, ((i / G.W) | 0) + .5)]] : null, 12); sfx('alert'); });
+  }
+  if (n.unrest < 50) n.unrWarn = false;
+  if (n.unrest >= 100) revolt(n);
+}
+function revolt(n) {
+  const seed = rebelSeed(n);
+  if (seed < 0) { n.unrest = 55; onP(n.id, () => log('Garnizony tłumią zamieszki: każda prowincja ma blisko miasto lub bunkier', 'good', 'fort', null, 8)); return; }
+  const slot = S.nat.find(m => m && !m.alive && !m.isP && m.cells <= 0 && (m.dorm || S.time - m.deadAt > 20));
+  if (!slot) { n.unrest = 70; return; }
+  const W = G.W, sx = seed % W, sy = (seed / W) | 0, pts = unrestPts(n);
+  const maxN = clamp(Math.round(n.cells * .07), 30, 900), Rr = clamp(Math.sqrt(n.cells) * .22, 7, 18), cells = [seed], seen = new Set(cells);
+  for (let h = 0; h < cells.length && cells.length < maxN; h++) {
+    const i = cells[h];
+    for (const j of [i - 1, i + 1, i - W, i + W]) {
+      if (j < 0 || j >= G.N || seen.has(j)) continue; seen.add(j);
+      const x = j % W, y = (j / W) | 0;
+      if (Math.abs(x - i % W) > 1 || S.owner[j] !== n.id || j === n.cap || Math.hypot(x - sx, y - sy) > Rr || ptDist(pts, x, y) < UNR.cov * .6) continue;
+      cells.push(j); if (cells.length >= maxN) break;
+    }
+  }
+  if (cells.length < 25) { n.unrest = 60; return; }
+  const id = slot.id, NN = S.NN, taken = new Set(S.nat.filter(m => m && m.alive).map(m => m.name)), usedC = new Set(S.nat.filter(m => m && m.alive).map(m => m.col));
+  const name = shuffle(NAMES.filter(x => !taken.has(x)))[0] || 'Wolna Prowincja', col = shuffle(NCOL.filter(c => !usedC.has(c)))[0] || '#8a8f98';
+  const R = mkNation(id, name, col, false, 'aggr'); S.nat[id] = R;
+  R.rebOf = n.id; R.hitByP = true; R.lastAtkBy = 0; R.gold = 600 + Math.round(n.gold * .04);
+  for (let m = 1; m < NN; m++) { if (m === id) continue; const v = m === n.id ? -85 : -10 + rnd() * 30; S.rel[id * NN + m] = S.rel[m * NN + id] = v; S.base[id * NN + m] = S.base[m * NN + id] = m === n.id ? -60 : v; S.ally[id * NN + m] = S.ally[m * NN + id] = 0; S.sanc[id * NN + m] = S.sanc[m * NN + id] = 0; }
+  const frac = cells.length / Math.max(1, n.cells), tr = n.troops * frac * 1.3 + 300;
+  quietB = true; try { for (const j of cells) setOwner(j, id); } finally { quietB = false; }
+  R.cap = seed; R.troops = tr; n.troops = Math.max(0, n.troops - n.troops * frac * 1.3);
+  n.unrest = 20; n.unrWarn = false; n.revolts = (n.revolts || 0) + 1;
+  recount(); S.dirty = true; S.bDirty = true;
+  const ax = sx + .5, ay = sy + .5;
+  onP(n.id, () => { log(`Bunt! ${cells.length} pól ogłasza niepodległość jako ${nm(R)}. Rebelianci zabierają część twojego wojska`, 'bad', 'unrest', [['Pokaż', '', camAct(ax, ay)]], 14); hint(`Bunt w prowincji: powstaje ${R.name}`, true); sfx('alert'); });
+  for (const h of humans()) if (h !== n.id) onP(h, () => log(`W ${nm(n)} wybucha bunt: powstaje ${nm(R)}`, 'dip', 'unrest', [['Pokaż', '', camAct(ax, ay)]], 8));
 }
 function relocateCapital(n) {
   const had = n.cap >= 0;
@@ -1868,6 +2136,10 @@ function checkEnd() {
 function botThink(n) {
   const Pp = PERS[n.pers], D = DIFFS[CFG.diff], NN = S.NN, adj = S.adj, row = n.id * NN;
   if (n.cells <= 0) return;
+  if (n.retake && S.time >= n.retake.at) { // próba odbicia ziem przejętych propagandą
+    const r = n.retake, A = S.nat[r.by]; n.retake = null;
+    if (A && A.alive && !isAllied(n.id, r.by) && adj[row + r.by] > 0 && !truceErr()) { startAttack(n.id, r.by, n.troops * .4); onP(r.by, () => log(`${nm(n)} próbuje odbić ziemie, które przeszły na twoją stronę`, 'bad', 'attack', null, 9)); return; }
+  }
   botBuild(n, Pp);
   if (n.ord && (S.time > n.ord.end || (n.ord.k === 'atk' && (!S.nat[n.ord.t].alive || isAllied(n.id, n.ord.t))))) n.ord = null;
   if (n.ord) { ordThink(n); return; }
@@ -1880,6 +2152,8 @@ function botThink(n) {
     if (n.troops > k.troops * .8 && rnd() < .55 * D.ai) { startAttack(n.id, k.a, Math.min(n.troops * .65, k.troops * 1.4 + 50)); return; }
   }
   if (n.gold > 3000 && tr < .35) mobilize(n);
+  if (n.coal && (n.coal.end < S.time || !S.nat[n.coal.t].alive || isAllied(n.id, n.coal.t))) n.coal = null;
+  if (!n.vas && n.coal && myAtk < 2 && tr > .2 && pressOn(n, n.coal.t)) return; // koalicja z zebrania
   if (n.vas) { // wasal: bije tych, z którymi walczy zwierzchnik; sam wojen nie zaczyna
     let went = false;
     for (const t of warTargets(n).slice(0, 2)) if (pressOn(n, t)) { went = true; if (HUM(n.vas)) onP(n.vas, () => (S.joinNews.get(t) || S.joinNews.set(t, new Set()).get(t)).add(n.id)); }
@@ -1896,6 +2170,7 @@ function botThink(n) {
     const sh = adj[row + m]; if (!sh) continue;
     const M = S.nat[m]; if (!M.alive || isAllied(n.id, m)) continue;
     if (M.isP && S.time < D.grace && !n.hitByP) continue;
+    if (n.pact && n.pact.w === m && n.pact.end > S.time) continue; // pakt o nieagresji
     const ratio = n.troops * Pp.atk / (M.troops + 50);
     let s = Math.log(1 + sh) * .4 + Math.min(3, ratio) * 1.5 - rel(n.id, m) / 30 - M.cnt.fort * .15 + rnd() * .6;
     if (M.isP) s += D.pb;
@@ -1949,8 +2224,12 @@ function botBuild(n, Pp, auto = false) {
   if (!auto && S.time > 100 && c.silo < 1 + (n.pers === 'hawk' && n.cells > 1500 ? 1 : 0) && (Pp.nuke > .3 || S.tension > 25 || n.cells > S.land * .06)) want.push('silo');
   if (auto && S.coast[n.id] > 0 && c.port < 1) want.push('port');
   if ((enemySilo || S.tension > 15) && c.sam < Math.floor(n.cells / 1300) + (S.tension > 30 ? 1 : 0)) want.push('sam');
+  const bombed = !auto && n.bombT && S.time - n.bombT < 150 ? n.bombed : 0;
+  const samCap = Math.min(6, 1 + Math.floor(n.cells / 900) + (bombed >= 4 ? 1 : 0));
+  if (bombed && c.sam < samCap) want.unshift('sam'); // pod ostrzałem: najpierw tarcza
+  if (!auto && !c.airport && S.time > 200 && n.cells > S.land * .045 && (CFG.diff !== 'easy' || bombed) && (Pp.nuke >= .3 || bombed || n.cells > S.land * .09)) want.push('airport');
   if (!want.length) return;
-  const t = want[ri(Math.min(2, want.length))];
+  const t = bombed && want[0] === 'sam' && rnd() < .8 ? 'sam' : want.includes('airport') && n.gold > bcost(n, 'airport') && rnd() < .5 ? 'airport' : want[ri(Math.min(2, want.length))];
   if (n.gold < bcost(n, t) * 1.02) return;
   let i = -1;
   const D = S.dist;
@@ -1959,8 +2238,9 @@ function botBuild(n, Pp, auto = false) {
   } else if (t === 'fort') {
     i = sampleOwn(n, j => D[j] <= 9 && D[j] >= 3 && nearOwner(j, threat, 4) && canPlace(j, n.id, 'fort'), 400);
   } else {
-    const need = t === 'silo' || t === 'sam' ? 12 : 8;
-    i = sampleOwn(n, j => D[j] >= need && canPlace(j, n.id, t));
+    const need = t === 'silo' || t === 'sam' || t === 'airport' ? 12 : 8;
+    if (t === 'sam' && bombed && n.bombX != null) { const bx = n.bombX, by = n.bombY; i = sampleOwn(n, j => D[j] >= 4 && Math.hypot(j % G.W - bx, ((j / G.W) | 0) - by) < SAM_R * .45 && canPlace(j, n.id, 'sam'), 500); }
+    if (i < 0) i = sampleOwn(n, j => D[j] >= need && canPlace(j, n.id, t));
     if (i < 0) i = sampleOwn(n, j => D[j] >= 5 && canPlace(j, n.id, t));
   }
   if (i >= 0) build(n.id, t, i);
@@ -1973,19 +2253,43 @@ function nearOwner(i, o, R) {
   }
   return false;
 }
+function botStrike(n, M, retal) { // salwa albo nalot bota; null gdy nie może
+  if (truceErr() || !M.alive || M.cells <= 0) return false;
+  const x = n.dx ?? n.lx, y = n.dy ?? n.ly, D = DIFFS[CFG.diff];
+  const canR = n.cnt.airport && n.gold > WPN.raid.c * 1.1 && airportsOf(n.id).some(b => b.cd <= S.time);
+  const canS = n.cnt.silo && n.gold > WPN.salvo.c * 1.1 && S.bld.some(b => b.owner === n.id && b.type === 'silo' && b.cd <= S.time);
+  if (!canR && !canS) return false;
+  const kind = canR && (!canS || rnd() < .55) ? 'raid' : 'salvo';
+  const g = kind === 'raid' ? raidCore(n.id, M.id, x, y) : salvoCore(n.id, M.id, x, y);
+  const vx = vassalJoin(kind, n.id, M.id, x, y, g);
+  autoSanc(n.id, M.id); addRel(n.id, M.id, kind === 'raid' ? -18 : -20); M.lastAtkBy = n.id;
+  n.strikeCd = S.time + (retal ? 30 : 55) / Math.max(.6, D.ai);
+  const cx = M.cap >= 0 ? M.cap % G.W + .5 : M.lx, cy = M.cap >= 0 ? ((M.cap / G.W) | 0) + .5 : M.ly;
+  onP(M.id, () => { log(kind === 'raid' ? `${retal ? 'Odwet! ' : ''}Bombowce ${nm(n)} lecą na twoje państwo (${RAID_N + vx})` : `${retal ? 'Odwet! ' : ''}${nm(n)} odpala salwę ${SALVO_N + vx} rakiet w twoje miasta`, 'bad', kind === 'raid' ? 'bomber' : 'salvo', [['Pokaż', '', camAct(cx, cy)]], 10); sfx('alert'); });
+  for (const h of humans()) if (h !== M.id && isAllied(h, M.id)) onP(h, () => log(`${nm(n)} ${kind === 'raid' ? 'bombarduje z powietrza' : 'ostrzeliwuje salwą'} twojego sojusznika ${nm(M)}`, 'bad', kind === 'raid' ? 'bomber' : 'salvo', null, 8));
+  return true;
+}
 function botWeapons(n, Pp) {
-  if (!n.cnt.silo || S.time < 120) return;
   const D = DIFFS[CFG.diff];
+  // odwet: kto uderzył rakietami lub bombowcami, dostaje to samo
+  if ((n.strikeCd || 0) < S.time && n.strikeBy && S.time - n.strikeT < 45 && n.strikeBy !== n.id) {
+    const A = S.nat[n.strikeBy], ok = A && A.alive && !isAllied(n.id, A.id) && A.id !== n.vas;
+    if (ok && rnd() < (CFG.diff === 'easy' ? .3 : .7) * D.ai) { if (botStrike(n, A, true)) { n.strikeBy = 0; return; } }
+    if (!ok) n.strikeBy = 0;
+  }
+  if (!n.cnt.silo && !n.cnt.airport || S.time < 120) return;
   let foe = 0, fs = -1e9;
   for (let m = 1; m < S.NN; m++) {
     const M = S.nat[m]; if (m === n.id || !M.alive || isAllied(n.id, m)) continue;
     if (M.isP && ((S.time < D.grace + 60 && !n.hitByP) || (!D.nukeP && !(n.hitByP && M.nukes)))) continue;
-    const r = rel(n.id, m); if (r > -35) continue;
+    const r = rel(n.id, m); if (r > -35 || (n.pact && n.pact.w === m && n.pact.end > S.time)) continue;
     const s = -r / 20 + M.cells / S.land * 20 + (S.adj[n.id * S.NN + m] > 0 ? 2 : 0) + (M.lastAtkBy === n.id ? 1 : 0) + rnd();
     if (s > fs) { fs = s; foe = m; }
   }
   if (!foe) return;
   const M = S.nat[foe];
+  if ((n.strikeCd || 0) < S.time && S.time > 200 && rnd() < (Pp.nuke * .25 + .08) * D.ai && botStrike(n, M, false)) return;
+  if (!n.cnt.silo) return;
   const escal = S.tension > 40 ? 1.7 : S.tension > 15 ? 1.2 : 1;
   const desperate = n.troops < M.troops * .5 && S.adj[n.id * S.NN + foe] > 0;
   if (n.gold > WPN.hbomb.c * 1.05 && Pp.nuke >= .45 && rnd() < .12 * Pp.nuke * escal * D.ai && S.time > 360) { aimAt(n, M, 'hbomb'); return; }
@@ -2021,7 +2325,8 @@ function newGame() {
   S.nat.push(mkNation(1, CFG.name.trim() || 'Nowa Republika', CFG.col, true, null));
   const pk = Object.keys(PERS);
   for (let k = 0; k < nb; k++) S.nat.push(mkNation(k + 2, names[k % names.length], cols[k % cols.length], false, pk[ri(pk.length)]));
-  const NN = S.NN = nb + 2;
+  for (let k = 0; k < REB_N; k++) S.nat.push(mkDorm(nb + 2 + k));
+  const NN = S.NN = nb + 2 + REB_N;
   S.adj = new Float32Array(NN * NN); S.coast = new Float32Array(NN);
   S.rel = new Float32Array(NN * NN); S.base = new Float32Array(NN * NN); S.ally = new Uint8Array(NN * NN); S.sanc = new Uint8Array(NN * NN);
   for (let a = 1; a < NN; a++) for (let b = a + 1; b < NN; b++) {
@@ -2030,7 +2335,7 @@ function newGame() {
   }
   S.minD = Math.sqrt(G.land / (nb + 1)) * .62;
   for (let k = 2; k < NN; k++) {
-    if (S.nat[k].isP) continue;
+    if (S.nat[k].isP || S.nat[k].dorm) continue;
     let i = -1, md = S.minD;
     while (i < 0 && md > 3) { i = findSpawn(md); md *= .8; }
     if (i >= 0) claimStart(S.nat[k], i); else S.nat[k].alive = false;
@@ -2553,6 +2858,7 @@ function setMode(k, t) {
     else if (t === 'starve') hint(`Bomba głodowa (${fmt(WPN.starve.c)} złota): wskaż państwo, straci połowę wojska.`, false, 4500);
     else if (t === 'para') hint(`Desant (${fmt(WPN.para.c)} złota + 25% wojska): wskaż ląd, także za morzem.`, false, 4500);
     else if (t === 'raid') hint(P().cnt.airport ? `Nalot (${fmt(WPN.raid.c)} złota): wskaż wrogie państwo. 5 bombowców uderzy w jego fabryki, porty i inne budynki.` : 'Nalot: najpierw zbuduj lotnisko (klawisz 7).', !P().cnt.airport, 4500);
+    else if (t === 'prop') hint(`Propaganda (${fmt(WPN.prop.c)} złota): wskaż sąsiednie państwo, najlepiej blisko jego miasta przy twojej granicy. Przy 100% poparcia te ziemie przejdą do ciebie. Niskie morale celu przyspiesza sprawę.`, false, 6000);
     else if (t === 'omega') hint('Omega: wskaż państwo, które ma zniknąć z mapy.', false, 4500);
     else hint(P().cnt.silo ? `${WPN[t].n} (${fmt(WPN[t].c)} złota): wskaż cel. ${WPN[t].d}.` : `${WPN[t].n}: najpierw zbuduj silos rakietowy (klawisz 5).`, !P().cnt.silo, 4500);
   }
@@ -2584,6 +2890,7 @@ function hud() {
   $('sG').textContent = fmt(p.gold); $('sGi').textContent = '+' + fmt(p.income) + '/s';
   $('sL').textContent = (p.cells / S.land * 100).toFixed(1).replace('.', ',') + '%';
   { const v = vassals().reduce((c, n) => c + n.cells, 0), e = $('sLv'); e.hidden = !v; if (v) e.textContent = '+' + (v / S.land * 100).toFixed(1).replace('.', ',') + '%'; }
+  { const u = p.unrest || 0, e = $('stU'); e.hidden = u < 1 && !(p.unrG > 0); if (!e.hidden) { $('sU').textContent = Math.round(u) + '%'; $('sUi').textContent = p.unrG > 0 ? '+' + String(p.unrG).replace('.', ',') + '/s' : ''; e.classList.toggle('hot', u >= 75); e.title = `Niepokoje: przy 100% odległa prowincja ogłasza niepodległość. Rosną, gdy masz ponad 15% lądu świata. Miasta, bunkry i stolica pilnują ziemi w promieniu ${UNR.cov} pól: teraz pilnują ${Math.round((p.unrC ?? 1) * 100)}% twojego terytorium.`; } }
   $('stS').hidden = !p.sancBy; $('sS').textContent = p.sancBy; $('sSp').textContent = '−' + Math.round((1 - p.smul) * 100) + '%';
   const r = +$('ratio').value; $('ratioT').textContent = '= ' + fmt(p.troops * r / 100);
   { const c = p.cnt.plant, e = $('stP'); e.hidden = !c; if (c) { $('sP').textContent = S.pw.cust.length + '/' + pwCap(); $('sPi').textContent = '+' + fmt(p.pwInc || 0) + '/s'; e.title = c === 1 ? 'Elektrownia zasila twój kraj (+15% dochodu). Zbuduj drugą, żeby sprzedawać prąd sąsiadom' : `Prąd: ${S.pw.cust.length} z ${pwCap()} łączy sprzedanych sąsiadom, +${fmt(p.pwInc || 0)} złota/s`; } }
@@ -2672,6 +2979,7 @@ function renderDip() {
     <button class="ab" data-act="aid">${svgI('aid')}<span id="dAid"></span></button>
     <button class="ab" data-act="cam">${svgI('eye')}Pokaż na mapie</button>
     ${al ? '' : `<button class="ab full" data-act="spy">${svgI('spy')}<span id="dSpy"></span></button>`}
+    ${al || (n.isP && MP.on && MP.mode === 'coop') ? '' : `<button class="ab full" data-act="prop">${svgI('prop')}<span id="dProp"></span></button>`}
     ${vs ? `<button class="ab" data-act="rel">${svgI('release')}Uwolnij</button>` : ''}
     ${loanOf(id) ? `<button class="ab gold full" data-act="dem" ${loanErr(loanOf(id)) ? 'disabled' : ''}>${svgI('bank')}<span><b>Zażądaj zwrotu ${fmt(loanOf(id).owe)}</b><small>${loanErr(loanOf(id)) || `Ma ${fmt(n.gold)} złota. ${n.gold >= loanOf(id).owe ? 'Spłaci dług' : 'Nie spłaci: odda połowę ziemi z budynkami'}`}</small></span></button>` : ''}
     ${isCust(id) ? `<button class="ab red full" data-act="cut">${svgI('bolt')}<span><b>Odetnij prąd</b><small>Blackout na ${Math.round(30 + 60 * pwDep(n))} s: dochód −50%, słabsza obrona</small></span></button>` : ''}`;
@@ -2689,6 +2997,7 @@ function renderDip() {
   if ($('dOrd')) { const o = n.ord; $('dOrd').textContent = !o ? (vs ? 'Idzie za tobą: atakuje twoich wrogów' : 'Brak: robi, co chce') : `${o.k === 'atk' ? 'Atak na ' + S.nat[o.t].name : 'Broni się'} · ${Math.max(0, Math.ceil(o.end - S.time))} s`; }
   if ($('dAnx')) { const e = annexErr(n); $('dAnx').textContent = e || `Gotowe, koszt ${fmt(annexCost(n))} złota`; $('dAnx').closest('button').classList.toggle('ready', !e); }
   if ($('dCap')) { const c = surrenderInfo(id); $('dCap').textContent = n.demCd > S.time ? `Kolejne żądanie za ${Math.ceil(n.demCd - S.time)} s` : c.txt; $('dCap').closest('button').classList.toggle('ready', c.ok && n.demCd <= S.time); }
+  if (canAct && $('dProp')) { const pr = propOf(n, S.pid), mo = moraleOf(n), cd = (p.propCd || 0) - S.time; $('dProp').textContent = `Propaganda (${fmt(WPN.prop.c)})${S.adj[S.pid * S.NN + id] > 0 ? ` · poparcie ${Math.round(pr)}%` : ' · brak granicy'} · morale ${moraleWord(mo)}${cd > 0 ? ` · ${Math.ceil(cd)} s` : ''}`; }
   if (canAct && $('dSpy')) { const c = spiesIn(id); $('dSpy').textContent = `Wyślij szpiega (${fmt(SPY_C)} złota)${c ? ` · działa: ${c}/${SPY_MAX}` : ''}`; }
   if (canAct) { const ratio = +$('ratio').value; if ($('dAtk')) $('dAtk').textContent = vs ? `Wyślij ${ratio}% (${fmt(p.troops * ratio / 100)}). Wasal się nie broni` : `Atakuj (${ratio}% · ${fmt(p.troops * ratio / 100)})`; $('dAid').textContent = `Pomoc: ${fmt(p.gold * .25)} złota`; }
   el.hidden = false; $('rank').hidden = true;
@@ -2704,6 +3013,7 @@ $('dip').addEventListener('click', e => {
   else if (act === 'o-atk') { dipAct(act, id, +b.dataset.t); ordOpen = 0; }
   else if (act === 'o-def' || act === 'o-free') { dipAct(act, id); ordOpen = 0; }
   else if (['atk', 'ally', 'sanc', 'aid', 'spy', 'cap', 'anx', 'rel'].includes(act)) dipAct(act, id, 0, +$('ratio').value);
+  else if (act === 'prop') { const e = dipAct(act, id); if (e) hint(e, true); }
   else if (act === 'o-map') { ordOpen = 0; S.mode = { k: 'o', t: id }; syncTools(); closeDip(); hint(`Rozkaz dla ${n.name}: kliknij państwo, które ma zaatakować`, false, 9000); return; }
   else if (act === 'cam') { cam.x = n.lx; cam.y = n.ly; cam.z = Math.max(cam.z, cam.fit * 2); clampCam(); }
   renderDip();
@@ -2718,6 +3028,7 @@ function dipAct(act, id, t, ratio) { // wszystko, co zmienia świat (u klienta i
   else if (act === 'sanc') { if (team) return; const v = !sancOn(S.pid, id); setSanc(S.pid, id, v); log(v ? `Nakładasz sankcje na ${nm(n)}` : `Znosisz sankcje wobec ${nm(n)}`, 'dip', 'sanction', null, 7); }
   else if (act === 'aid') sendAid(id);
   else if (act === 'spy') { if (team) return; sendSpy(id); }
+  else if (act === 'prop') { if (team) return 'To twój sojusznik z drużyny'; return propaganda(S.pid, id, n.lx, n.ly); }
   else if (act === 'cap') demandSurrender(id);
   else if (act === 'anx') annexVassal(id);
   else if (act === 'rel') { if (n.vas === S.pid) freeVassal(n, false); }
@@ -2942,6 +3253,7 @@ addEventListener('keydown', e => {
   if (!S || !$('herbEd').hidden && e.key !== 'Escape') return;
   if (!$('council').hidden) return;
   const k = e.key.toLowerCase();
+  if (!$('meet').hidden) { if (k === 'escape' && MT && !MT.res) closeMeet(); else if (k === 'escape' && MT && MT.res && !$('mtGo').disabled) closeMeet(); return; }
   if (k === 'enter' && MP.on && S.phase !== 'menu') { e.preventDefault(); openChat(); return; }
   if (/^[0-9]$/.test(k) && !MP.on) { codeBuf = (codeBuf + k).slice(-8); if (codeBuf.endsWith(CODE) && S.phase === 'play') { e.preventDefault(); unlockCheat(); return; } }
   if (k === 'escape' && !$('herbEd').hidden) { closeHerb(); return; }
@@ -2953,6 +3265,7 @@ addEventListener('keydown', e => {
   if (k === 'm') { $('tMob').click(); return; }
   if (k === 'n') { $('tAuto').click(); return; }
   if (k === 't') { $('tTech').click(); return; }
+  if (k === 'k') { openMeet(); return; }
   if (k === 'l') { $('bLog').click(); return; }
   if (k === 'q') { stepRatio(-5); return; } if (k === 'e') { stepRatio(5); return; }
   const pan = 60 / cam.z;
@@ -3243,13 +3556,14 @@ const HCMD = {
   wcVote: j => wcVote(num(j) | 0),
   wcBuy: j => wcBuy(num(j) | 0),
   chat: t => chat(t),
+  meetCall: (k, t) => (P().alive && S.phase === 'play' ? meetCall(String(k), num(t) | 0) : null),
 };
 { // u klienta te funkcje nie zmieniają świata, tylko wysyłają rozkaz do gospodarza
-  const O = { trySpawn, attackCell, build, launchWeapon, fireSalvo, fireRaid, giveOrder, doMobilize, buyTech, toggleAuto, dipAct, answerPower, answerLoan, retreatId, setHerbP, wcVote, wcBuy, chat };
+  const O = { trySpawn, attackCell, build, launchWeapon, fireSalvo, fireRaid, giveOrder, doMobilize, buyTech, toggleAuto, dipAct, answerPower, answerLoan, retreatId, setHerbP, wcVote, wcBuy, chat, meetCall };
   const W = n => (...a) => { if (!MP.c) return O[n](...a); mpSend({ t: 'c', n, a }); };
   trySpawn = W('trySpawn'); attackCell = W('attackCell'); build = W('build'); launchWeapon = W('launchWeapon'); fireSalvo = W('fireSalvo'); fireRaid = W('fireRaid');
   giveOrder = W('giveOrder'); doMobilize = W('doMobilize'); buyTech = W('buyTech'); toggleAuto = W('toggleAuto'); dipAct = W('dipAct'); answerPower = W('answerPower');
-  answerLoan = W('answerLoan'); retreatId = W('retreatId'); setHerbP = W('setHerbP'); wcVote = W('wcVote'); wcBuy = W('wcBuy'); chat = W('chat');
+  answerLoan = W('answerLoan'); retreatId = W('retreatId'); setHerbP = W('setHerbP'); wcVote = W('wcVote'); wcBuy = W('wcBuy'); chat = W('chat'); meetCall = W('meetCall');
 }
 function mpCmd(nid, m) {
   const f = HCMD[m.n]; if (!f || !S || S.phase === 'menu' || !S.nat[nid] || !S.nat[nid].isP) return;
@@ -3266,7 +3580,8 @@ function mpNewGame(pl) {
   pl.forEach((q, j) => { const n = mkNation(j + 1, q.name, q.col, true, null); n.herb = fixHerb(q.herb || {}); S.nat.push(n); });
   const pk = Object.keys(PERS);
   for (let k = 0; k < nb; k++) S.nat.push(mkNation(H + 1 + k, names[k % names.length], cols[k % cols.length], false, pk[ri(pk.length)]));
-  const NN = S.NN = H + nb + 1;
+  for (let k = 0; k < REB_N; k++) S.nat.push(mkDorm(H + nb + 1 + k));
+  const NN = S.NN = H + nb + 1 + REB_N;
   S.adj = new Float32Array(NN * NN); S.coast = new Float32Array(NN);
   S.rel = new Float32Array(NN * NN); S.base = new Float32Array(NN * NN); S.ally = new Uint8Array(NN * NN); S.sanc = new Uint8Array(NN * NN);
   for (let a = 1; a < NN; a++) for (let b = a + 1; b < NN; b++) {
@@ -3276,6 +3591,7 @@ function mpNewGame(pl) {
   }
   S.minD = Math.sqrt(G.land / (nb + H)) * .62;
   for (let k = H + 1; k < NN; k++) {
+    if (S.nat[k].dorm) continue;
     let i = -1, md = S.minD;
     while (i < 0 && md > 3) { i = findSpawn(md); md *= .8; }
     if (i >= 0) claimStart(S.nat[k], i); else S.nat[k].alive = false;
@@ -3741,5 +4057,5 @@ $('bChat').onclick = () => { if (MP.on) openChat(); };
 mpModeUI();
 
 /* hak testowy (headless) */
-window.__heg = { get MP() { return MP; }, setOwner, offerAlly, humans, mpFlush, attackCell, dipAct, chat, wcVote, wcBuy, asP, serialize, restore, ICONS, svgI, get S() { return S; }, get G() { return G; }, get cam() { return cam; }, newGame, trySpawn, tick, startAttack, launchWeapon, build, setMode, clickMap, openHerb, setHerb, detonate, wonArrowAt, answerPower, cutPower, answerLoan, demandLoan, stepBank, spawnWonder, wonderSecond, loanCap, stepPower, pwCap, pwPrice, fireRaid, raidErr, openCouncil, voteCouncil, closeCouncil, wcApply, get WC() { return WC; }, svgHerb, randHerb, botVassal, vassalsOf, fireSalvo, salvoErr, demandSurrender, surrenderInfo, makeVassal, annexVassal, annexErr, giveOrder, isAllied, openDip, serialize, get aim() { return aim; } };
+window.__heg = { get MP() { return MP; }, propaganda, moraleOf, meetCall, openMeet, closeMeet, get MT() { return MT; }, setOwner, offerAlly, humans, mpFlush, attackCell, dipAct, chat, wcVote, wcBuy, asP, serialize, restore, ICONS, svgI, get S() { return S; }, get G() { return G; }, get cam() { return cam; }, newGame, trySpawn, tick, startAttack, launchWeapon, build, setMode, clickMap, openHerb, setHerb, detonate, wonArrowAt, answerPower, cutPower, answerLoan, demandLoan, stepBank, spawnWonder, wonderSecond, loanCap, stepPower, pwCap, pwPrice, fireRaid, raidErr, openCouncil, voteCouncil, closeCouncil, wcApply, get WC() { return WC; }, svgHerb, randHerb, botVassal, vassalsOf, fireSalvo, salvoErr, demandSurrender, surrenderInfo, makeVassal, annexVassal, annexErr, giveOrder, isAllied, openDip, serialize, get aim() { return aim; } };
 }
