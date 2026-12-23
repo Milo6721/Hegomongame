@@ -779,7 +779,8 @@ function fireSalvo(o, x, y) {
   const sv = { a: S.pid, o, left: SALVO_N, bld: 0, icpt: 0 };
   T.forEach((q, j) => { const b = silos[j % silos.length]; b.cd = S.time + SALVO_CD; S.salvoQ.push({ a: S.pid, at: S.time + j * .24, silo: { x: b.x, y: b.y }, tx: q[0], ty: q[1], sv }); });
   autoSanc(S.pid, o); addRel(S.pid, o, -20); n.lastAtkBy = S.pid; n.hitByP = true; markWar(o);
-  hint(`Salwa: ${SALVO_N} rakiet leci na ${n.name}`);
+  const vx = vassalJoin('salvo', o, x, y, sv);
+  hint(`Salwa: ${SALVO_N} rakiet leci na ${n.name}${vx ? `, wasale dokładają ${vx}` : ''}`);
   return null;
 }
 function stepSalvo() {
@@ -789,10 +790,48 @@ function stepSalvo() {
     pushMissile(q.a || S.pid, 'missile', q.silo, q.tx, q.ty, q.sv.o, q.sv); sfx('launch', .55);
   }
 }
+/* wasale dołączają do salwy i nalotu zwierzchnika: rakiety ze swoich silosów
+   (albo 2 ze stolicy za 600 złota), bombowce startują z ich stolic (2 na wasala, 700 złota) */
+const VJ = { salvo: { silo: 3, cap: 2, c: 600 }, raid: { n: 2, c: 700 } };
+function vassalJoin(kind, o, x, y, grp) {
+  const T = S.nat[o], W = G.W; let add = 0;
+  const tgts = k => { // budynki celu, potem losowe pola jego ziemi
+    const L = S.bld.filter(b => b.owner === o).sort(() => rnd() - .5).slice(0, k).map(b => [b.x + .5, b.y + .5]);
+    for (let t = 0; t < 30 && L.length < k; t++) { const i = sampleOwn(T, () => true); if (i >= 0) L.push([i % W + .5, ((i / W) | 0) + .5]); }
+    while (L.length < k) L.push([T.lx, T.ly]);
+    return L;
+  };
+  for (const v of vassals()) {
+    if (!v.alive || v.id === o || v.loy < 30 || v.cells < 15) continue; // wasal bliski buntu odmawia
+    const cx = v.cap >= 0 && S.owner[v.cap] === v.id ? v.cap % W : Math.floor(v.lx), cy = v.cap >= 0 && S.owner[v.cap] === v.id ? (v.cap / W) | 0 : Math.floor(v.ly);
+    if (kind === 'salvo') {
+      const silos = S.bld.filter(b => b.owner === v.id && b.type === 'silo' && b.cd <= S.time);
+      let k = 0;
+      if (silos.length) k = VJ.salvo.silo; else if (v.gold >= VJ.salvo.c) { k = VJ.salvo.cap; v.gold -= VJ.salvo.c; }
+      if (!k) continue;
+      tgts(k).forEach((q, j) => { const b = silos.length ? silos[j % silos.length] : { x: cx, y: cy }; if (silos.length) b.cd = S.time + SALVO_CD; S.salvoQ.push({ a: v.id, at: S.time + .6 + j * .3 + add * .05, silo: { x: b.x, y: b.y }, tx: q[0], ty: q[1], sv: grp }); });
+      grp.left += k; grp.vas = (grp.vas || 0) + k; add += k;
+    } else {
+      if (v.gold < VJ.raid.c) continue;
+      v.gold -= VJ.raid.c; const ax = cx + .5, ay = cy + .5;
+      tgts(VJ.raid.n).forEach((q, j) => {
+        const pl = { a: v.id, ax, ay, tx: q[0], ty: q[1], wait: .5 + j * .25, t: 0, dur: Math.max(2.4, Math.hypot(q[0] - ax, q[1] - ay) / WPN.raid.v), back: false, rd: grp, down: -1, sam: null, trail: [] };
+        for (const b of S.bld) {
+          if (b.type !== 'sam' || !b.owner || b.owner === v.id || isAllied(v.id, b.owner) || b.cd > S.time) continue;
+          if ((b.x - q[0]) ** 2 + (b.y - q[1]) ** 2 <= SAM_R * SAM_R) { b.cd = S.time + 4; if (rnd() < .3) { pl.down = .74 + rnd() * .18; pl.sam = b; } break; }
+        }
+        S.planes.push(pl);
+      });
+      grp.left += VJ.raid.n; grp.vas = (grp.vas || 0) + VJ.raid.n; add += VJ.raid.n;
+    }
+    addRel(v.id, o, -10); v.loy = Math.max(0, v.loy - 2);
+  }
+  return add;
+}
 function salvoDone(sv) { // jeden wspólny meldunek po ostatniej rakiecie
   if (--sv.left > 0) return;
-  const n = S.nat[sv.o], hit = SALVO_N - sv.icpt;
-  onP(sv.a || S.pid, () => log(`Salwa na ${nm(n)}: ${hit} z ${SALVO_N} trafia, zniszczone budynki: ${sv.bld}${sv.icpt ? `, zestrzelone rakiety: ${sv.icpt}` : ''}`, hit ? 'good' : 'bad', 'salvo', null, 9));
+  const n = S.nat[sv.o], tot = SALVO_N + (sv.vas || 0), hit = tot - sv.icpt;
+  onP(sv.a || S.pid, () => log(`Salwa na ${nm(n)}${sv.vas ? ` (z wasalami)` : ''}: ${hit} z ${tot} trafia, zniszczone budynki: ${sv.bld}${sv.icpt ? `, zestrzelone rakiety: ${sv.icpt}` : ''}`, hit ? 'good' : 'bad', 'salvo', null, 9));
 }
 /* ---------------- elektrownie i sprzedaż prądu ---------------- */
 const PW_PER = 2, PW_REQ_T = 20, PW_DEP_T = 180;
@@ -1159,7 +1198,8 @@ function fireRaid(o, x, y) {
     S.planes.push(pl);
   });
   autoSanc(S.pid, o); addRel(S.pid, o, -18); n.lastAtkBy = S.pid; n.hitByP = true; markWar(o);
-  sfx('launch', .6); hint(`Nalot: ${RAID_N} bombowców leci na ${n.name}`);
+  const vx = vassalJoin('raid', o, x, y, rd);
+  sfx('launch', .6); hint(`Nalot: ${RAID_N} bombowców leci na ${n.name}${vx ? `, wasale dokładają ${vx}` : ''}`);
   return null;
 }
 const plPos = q => { const k = clamp(q.t, 0, 1), [x0, y0, x1, y1] = q.back ? [q.tx, q.ty, q.ax, q.ay] : [q.ax, q.ay, q.tx, q.ty]; return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, Math.atan2(y1 - y0, x1 - x0)]; };
@@ -1182,7 +1222,7 @@ function stepPlanes(dt) {
 function raidDone(rd) { // jeden meldunek po ostatnim bombowcu
   if (--rd.left > 0) return;
   const n = S.nat[rd.o];
-  onP(rd.a || S.pid, () => log(`Nalot na ${nm(n)}: zniszczone budynki: ${rd.bld}${rd.down ? `, zestrzelone bombowce: ${rd.down}` : ''}`, rd.bld ? 'good' : 'bad', 'bomber', null, 9));
+  onP(rd.a || S.pid, () => log(`Nalot na ${nm(n)}${rd.vas ? ` (z ${rd.vas} bombowcami wasali)` : ''}: zniszczone budynki: ${rd.bld}${rd.down ? `, zestrzelone bombowce: ${rd.down}` : ''}`, rd.bld ? 'good' : 'bad', 'bomber', null, 9));
 }
 function stepMissiles(dt) {
   for (let j = S.missiles.length - 1; j >= 0; j--) {
