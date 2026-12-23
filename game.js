@@ -91,6 +91,7 @@ const ICONS = {
   unrest: [['M12 2.6c.9 3.1 4.4 4.6 4.4 9a4.4 4.4 0 0 1-8.8 0c0-2.2 1.1-3.5 2.2-4.4 0 1.7.9 2.8 2.2 2.8 0-2.8-1.1-4.4 0-7.4zM8 21h8M9.5 17.8h5']],
   prop: [['M3.5 9.5v5h3l8 4.5v-14l-8 4.5zM6.5 14.5l1.4 5h2.4l-1.2-5M17.5 9a3.6 3.6 0 0 1 0 6M19.8 6.5a7.2 7.2 0 0 1 0 11']],
   meet: [['M12 9.5a6.5 3 0 1 0 0 .01zM5.5 12.5v3.2c0 1.7 2.9 3 6.5 3s6.5-1.3 6.5-3v-3.2M12 2.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM4.4 5.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM19.6 5.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z']],
+  embassy: [['M3.5 21h17M5.5 21v-9.5h13V21M4.5 11.5L12 7.2l7.5 4.3M9 14.5v3.5M12 14.5v3.5M15 14.5v3.5M12 7.2V2.6l4.2 1.4-4.2 1.5']],
   skull: [['M12 3c-4.7 0-8 3.2-8 7.4 0 2.6 1.3 4.4 3 5.4V19h10v-3.2c1.7-1 3-2.8 3-5.4C20 6.2 16.7 3 12 3zM9 11.5h.01M15 11.5h.01M10 19v2M14 19v2']],
 };
 const PATHS = {};
@@ -195,6 +196,7 @@ const WPN = {
   nuke: { n: 'Atomówka', ic: 'nuke', c: 7000, R: 13, v: 42, k: 'X', p: .42, d: 'Wypala ziemię w promieniu 13 pól. Świat odpowie sankcjami' },
   hbomb: { n: 'Bomba H', ic: 'hbomb', c: 18000, R: 24, v: 32, k: 'C', p: .28, d: 'Bomba wodorowa, promień 24 pól. Ostateczny argument' },
   starve: { n: 'Głodowa', ic: 'starve', c: 20000, R: 9, v: 60, k: 'G', p: 0, free: true, d: 'Bomba głodowa: trafione państwo traci połowę wojska. Ziemia i budynki zostają. Ma ją tylko gracz, nie potrzeba silosu' },
+  emb: { n: 'Ambasada', ic: 'embassy', c: 2000, R: 2, v: 1, k: 'H', p: 0, free: true, d: 'Wskaż dowolne obce państwo. Ambasada stale poprawia relacje, podnosi twoje poparcie w tym kraju i wzmacnia propagandę o 40%. Państwo chętniej zgadza się na zebraniach i samo proponuje sojusz. Każda kolejna jest droższa. Atak na ten kraj zamyka ambasadę' },
   prop: { n: 'Propaganda', ic: 'prop', c: 1500, R: 7, v: 1, k: 'O', p: 0, free: true, d: 'Wskaż sąsiednie państwo: rośnie tam poparcie dla ciebie. Przy 100% przygraniczne ziemie razem z miastami ogłaszają niepodległość i przyłączają się do ciebie. Wojny, bomby i sankcje obniżają morale celu i przyspieszają sprawę' },
   omega: { n: 'Omega', ic: 'omega', c: 0, R: 7, v: 75, k: 'V', p: 0, secret: true, d: 'Tajna broń (kod 2137): całkowicie usuwa trafione państwo. Jego ziemia staje się wolna, bez sankcji' },
 };
@@ -389,7 +391,7 @@ function blankState() {
   const N = G.N;
   S = {
     phase: 'menu', owner: new Uint8Array(N), rad: new Float32Array(N), dist: new Uint16Array(N),
-    nat: [null], NN: 1, attacks: [], boats: [], missiles: [], salvoQ: [], planes: [], wc: newWc(), pw: { cust: [], cd: 60, req: null }, bank: { loans: [], cd: 50, req: null }, won: [], wonPre: null, nextWon: WON_T, spyNews: mkSpyNews(), sancNews: { on: [], off: [] }, joinNews: new Map(), fx: [], bld: [], bAt: new Map(),
+    nat: [null], NN: 1, attacks: [], boats: [], missiles: [], salvoQ: [], planes: [], wc: newWc(), pw: { cust: [], cd: 60, req: null }, bank: { loans: [], cd: 50, req: null }, won: [], emb: [], wonPre: null, nextWon: WON_T, spyNews: mkSpyNews(), sancNews: { on: [], off: [] }, joinNews: new Map(), fx: [], bld: [], bAt: new Map(),
     tech: { army: 0, econ: 0, def: 0, log: 0 }, time: 0, t1: 0, t5: 0, tension: 0, speed: 1, paused: false, dirty: true, bDirty: false, pid: 1, hov: 0, sel: 0, mode: null,
     adj: new Float32Array(1), coast: new Float32Array(1), rel: new Float32Array(1), base: new Float32Array(1), ally: new Uint8Array(1), sanc: new Uint8Array(1),
     land: G.land, flash: 0, shake: 0, radAny: false, over: false, watch: false, minD: 20,
@@ -698,6 +700,7 @@ function nearestSilo(a, tx, ty) {
 function launchWeapon(a, type, tx, ty) {
   const A = S.nat[a], w = WPN[type];
   if ((type === 'nuke' || type === 'hbomb') && S.wc.ban > S.time) return `Rada Świata zakazała broni atomowej: jeszcze ${Math.ceil(S.wc.ban - S.time)} s`;
+  if (type === 'emb') { const ti = (ty | 0) * G.W + (tx | 0); return openEmbassy(a, S.owner[ti] || nationNear(tx, ty, 3)); }
   if (type === 'prop') { const ti = (ty | 0) * G.W + (tx | 0); return propaganda(a, S.owner[ti] || nationNear(tx, ty, 3), tx, ty); }
   if (type !== 'omega' && truceErr()) { const o0 = S.owner[(ty | 0) * G.W + (tx | 0)]; if (o0 > 0 && o0 !== a && !ownVassal(a, o0)) return truceErr(); }
   if (type === 'para') {
@@ -763,6 +766,47 @@ function pushMissile(a, type, silo, tx, ty, o, sv) {
   }
   S.missiles.push(m);
 }
+/* ---------------- ambasady ---------------- */
+const EMB_MAX = 8, EMB_REL = 70;
+const hasEmb = (a, t) => !!S.emb && S.emb.some(e => e.a === a && e.t === t);
+const embsOf = a => (S.emb || []).filter(e => e.a === a);
+const embCost = a => Math.round(WPN.emb.c * Math.pow(1.35, embsOf(a).length) / 100) * 100;
+const wpnCost = t => (t === 'emb' ? embCost(S.pid) : WPN[t].c);
+function embErr(a, o) {
+  const A = S.nat[a];
+  if (!o || o === a || !S.nat[o] || !S.nat[o].alive) return 'Wskaż obce państwo';
+  const T = S.nat[o];
+  if (T.vas === a) return `${T.name} to twój wasal`;
+  if (MP.on && MP.mode === 'coop' && T.isP) return 'To twój sojusznik z drużyny';
+  if (hasEmb(a, o)) return `Masz już ambasadę w ${T.name}`;
+  if (embsOf(a).length >= EMB_MAX) return `Możesz mieć najwyżej ${EMB_MAX} ambasad`;
+  if (S.attacks.some(k => k.a === a && k.t === o)) return `Najpierw przerwij atak na ${T.name}`;
+  if (A.gold < embCost(a)) return `Ambasada kosztuje ${fmt(embCost(a))} złota, brakuje ${fmt(embCost(a) - A.gold)}`;
+  return null;
+}
+function openEmbassy(a, o) {
+  const e = embErr(a, o); if (e) return e;
+  const A = S.nat[a], T = S.nat[o];
+  A.gold -= embCost(a); S.emb.push({ a, t: o, at: S.time }); addRel(a, o, 8);
+  if (T.cap >= 0) S.fx.push({ k: 'ping', x: T.cap % G.W + .5, y: ((T.cap / G.W) | 0) + .5, t: 0, dur: 1 });
+  onP(a, () => { log(`Otwierasz ambasadę w ${nm(T)}. Relacje i poparcie dla ciebie będą rosły`, 'good', 'embassy', null, 8); sfx('build'); });
+  onP(o, () => log(`${nm(A)} otwiera ambasadę w twoim kraju`, 'dip', 'embassy', null, 8));
+  return null;
+}
+function closeEmbassy(a, o, why) {
+  const j = (S.emb || []).findIndex(e => e.a === a && e.t === o); if (j < 0) return;
+  S.emb.splice(j, 1);
+  if (why) onP(a, () => log(why, 'bad', 'embassy', null, 9));
+}
+function stepEmbassies() {
+  for (let j = S.emb.length - 1; j >= 0; j--) {
+    const e = S.emb[j], A = S.nat[e.a], T = S.nat[e.t];
+    if (!A.alive) { S.emb.splice(j, 1); continue; }
+    if (!T.alive) { S.emb.splice(j, 1); onP(e.a, () => log(`Twoja ambasada w ${nm(T)} zostaje zamknięta: to państwo upadło`, 'dip', 'embassy', null, 7)); continue; }
+    if (rel(e.a, e.t) < EMB_REL) addRel(e.a, e.t, .45);
+    T.prop = T.prop || {}; if ((T.prop[e.a] || 0) < 50) T.prop[e.a] = (T.prop[e.a] || 0) + .5; // zanik .35/s, więc poparcie powoli rośnie do ~50%
+  }
+}
 /* ---------------- propaganda: przygraniczne ziemie przechodzą na twoją stronę ---------------- */
 const PROP = { cd: 12, dec: .35 };
 function moraleOf(T) { // 5–95: wojny, bomby, sankcje, głód i niepokoje je obniżają
@@ -793,7 +837,7 @@ function propaganda(a, o, x, y) {
   const e = propErr(a, o); if (e) return e;
   const A = S.nat[a], T = S.nat[o], mo = moraleOf(T);
   A.gold -= WPN.prop.c; A.propCd = S.time + PROP.cd;
-  T.prop = T.prop || {}; T.prop[a] = (T.prop[a] || 0) + 16 + (100 - mo) * .55 + clamp(rel(o, a) / 5, -6, 10);
+  T.prop = T.prop || {}; T.prop[a] = (T.prop[a] || 0) + (16 + (100 - mo) * .55 + clamp(rel(o, a) / 5, -6, 10)) * (hasEmb(a, o) ? 1.4 : 1);
   addRel(a, o, -4);
   S.fx.push({ k: 'ping', x, y, t: 0, dur: .8 });
   if (T.prop[a] >= 100) return defect(a, o, x, y, mo);
@@ -1194,7 +1238,7 @@ function meetErr(a, k, t) {
   return null;
 }
 function meetPref(n, a, k, t) { // >0: zgoda
-  const A = S.nat[a], r = rel(n.id, a) / 25 + (isAllied(n.id, a) ? 1.5 : 0) + (rnd() - .5) * 1.2;
+  const A = S.nat[a], r = rel(n.id, a) / 25 + (isAllied(n.id, a) ? 1.5 : 0) + (hasEmb(a, n.id) ? 1.2 : 0) + (rnd() - .5) * 1.2;
   if (k === 'coal' || k === 'sanc') {
     const T = S.nat[t]; if (isAllied(n.id, t) || n.vas === t) return -9;
     let v = r * .6 - rel(n.id, t) / 25 + T.cells / S.land * 8 + (S.adj[n.id * S.NN + t] > 0 ? .4 : 0) + (T.cells / S.land > .2 ? 1 : 0);
@@ -1583,7 +1627,7 @@ function playerPropose(id) {
   if (n.offerCd > S.time) { hint(`${n.name} rozważa twoją poprzednią propozycję`, true); return; }
   n.offerCd = S.time + 30;
   const r = rel(me, id), share = P().cells / S.land;
-  const ok = r > 22 && share < .38 && allyCount(id) < 3 && !(S.time - P().lastNuke < 120) && !sancOn(id, me);
+  const ok = r > (hasEmb(me, id) ? 8 : 22) && share < .38 && allyCount(id) < 3 && !(S.time - P().lastNuke < 120) && !sancOn(id, me);
   setTimeout(() => {
     if (!S || !n.alive || n.vas || !S.nat[me] || !S.nat[me].alive) return;
     onP(me, () => {
@@ -1697,6 +1741,7 @@ function botVassal(n) {
 function wakeVassals(a) { for (let k = 2; k < S.NN; k++) { const n = S.nat[k]; if (n.alive && n.vas === a) n.nextThink = Math.min(n.nextThink, S.time + .3 + rnd() * .7); } }
 // gracz kogoś atakuje: wasale ruszają za nim
 function markWar(t) {
+  if (hasEmb(S.pid, t)) closeEmbassy(S.pid, t, `${nm(S.nat[t])} wydala twoją ambasadę po twoim ataku`);
   S.nat[t].warT = S.time; (S.nat[t].warBy || (S.nat[t].warBy = {}))[S.pid] = S.time; wakeVassals(S.pid);
 }
 function flushJoinNews() {
@@ -1810,7 +1855,7 @@ function diplomacySecond() {
   // nieufność wobec lidera
   let lead = 0, ls = 0; for (let k = 1; k < NN; k++) { const n = S.nat[k]; if (n.alive && n.cells > ls) { ls = n.cells; lead = k; } }
   const sh = ls / S.land;
-  if (sh > .2) for (let k = 1; k < NN; k++) if (k !== lead && !isAllied(k, lead)) addRel(k, lead, -.22 * sh / .2);
+  if (sh > .2) for (let k = 1; k < NN; k++) if (k !== lead && !isAllied(k, lead)) addRel(k, lead, -.22 * sh / .2 * (hasEmb(lead, k) ? .35 : 1)); // ambasada łagodzi nieufność
   if (sh > .28) for (let a = 2; a < NN; a++) { if (a === lead || !S.nat[a].alive || rel(a, lead) > -20) continue; for (let b = a + 1; b < NN; b++) if (b !== lead && S.nat[b].alive && rel(b, lead) < -20) addRel(a, b, .18); }
 }
 function botDip(n) {
@@ -1830,7 +1875,7 @@ function botDip(n) {
     }
     if (M.vas) continue;
     if (al && r < -5) { breakAlly(id, m, false); onP(m, () => log(`${nm(n)} zrywa z tobą sojusz`, 'bad', 'unally', null, 10)); }
-    else if (!al && r > 36 && allyCount(id) < 2 && allyCount(m) < 3 && rnd() < .07) {
+    else if (!al && r > (hasEmb(m, id) ? 26 : 36) && allyCount(id) < 2 && allyCount(m) < 3 && rnd() < (hasEmb(m, id) ? .14 : .07)) {
       if (M.isP) onP(m, () => { if (!n.pending && S.time > n.offerCd && P().alive) offerAlly(n); });
       else if (r > 38 && !M.isP) { makeAlly(id, m); }
     }
@@ -2007,6 +2052,7 @@ function second() {
   if (S.phase === 'play') forHum(() => { stepSpies(); if (S.time % 12 < 1) flushSpyNews(); });
   if (S.phase === 'play') forHum(() => { if (S.auto && P().alive) botBuild(P(), PERS.def, true); });
   if (S.phase === 'play') for (const h of humans()) stepUnrest(S.nat[h]);
+  if (S.phase === 'play' && S.emb) stepEmbassies();
   if (S.phase === 'play') for (let k = 1; k < S.NN; k++) {
     const n = S.nat[k]; if (!n.alive) continue;
     let busy = 0; for (const q of S.attacks) if (q.a === k || q.t === k) busy++;
@@ -2515,6 +2561,13 @@ function drawBuildings(sx, sy, z) {
       ctx.beginPath(); ctx.arc(x, y, s * .62, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(k, 0, 1)); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.stroke();
     }
   }
+  for (const e of S.emb || []) { // ambasady: flaga właściciela obok stolicy gospodarza
+    const T = S.nat[e.t], A = S.nat[e.a]; if (!T || !T.alive || T.cap < 0 || !A) continue;
+    const h = herbH(z), k = S.emb.filter(q => q.t === e.t).indexOf(e), x = sx(T.cap % G.W + .5) + h * (.85 + k * .75), y = sy(((T.cap / G.W) | 0) + .5) + h * .35;
+    if (!vis(x, y, 30)) continue;
+    const d = clamp(h * .62, 8, 18);
+    plate(x, y, d * 1.25, A.col, d * .25); drawIcon(ctx, 'embassy', x, y, d * .9, '#eef2f4', 1.7);
+  }
   for (let k = 1; k < S.NN; k++) {
     const n = S.nat[k]; if (!n.alive || n.cap < 0 || S.owner[n.cap] !== k) continue;
     const x = sx(n.cap % G.W + .5), y = sy(((n.cap / G.W) | 0) + .5); if (!vis(x, y, 30)) continue;
@@ -2858,6 +2911,7 @@ function setMode(k, t) {
     else if (t === 'starve') hint(`Bomba głodowa (${fmt(WPN.starve.c)} złota): wskaż państwo, straci połowę wojska.`, false, 4500);
     else if (t === 'para') hint(`Desant (${fmt(WPN.para.c)} złota + 25% wojska): wskaż ląd, także za morzem.`, false, 4500);
     else if (t === 'raid') hint(P().cnt.airport ? `Nalot (${fmt(WPN.raid.c)} złota): wskaż wrogie państwo. 5 bombowców uderzy w jego fabryki, porty i inne budynki.` : 'Nalot: najpierw zbuduj lotnisko (klawisz 7).', !P().cnt.airport, 4500);
+    else if (t === 'emb') hint(`Ambasada (${fmt(embCost(S.pid))} złota): wskaż obce państwo. Poprawia relacje, podnosi poparcie dla ciebie i wzmacnia tam propagandę. Masz ${embsOf(S.pid).length}/${EMB_MAX}.`, false, 6000);
     else if (t === 'prop') hint(`Propaganda (${fmt(WPN.prop.c)} złota): wskaż sąsiednie państwo, najlepiej blisko jego miasta przy twojej granicy. Przy 100% poparcia te ziemie przejdą do ciebie. Niskie morale celu przyspiesza sprawę.`, false, 6000);
     else if (t === 'omega') hint('Omega: wskaż państwo, które ma zniknąć z mapy.', false, 4500);
     else hint(P().cnt.silo ? `${WPN[t].n} (${fmt(WPN[t].c)} złota): wskaż cel. ${WPN[t].d}.` : `${WPN[t].n}: najpierw zbuduj silos rakietowy (klawisz 5).`, !P().cnt.silo, 4500);
@@ -2869,7 +2923,8 @@ function syncTools() {
   const p = P(), m = S.mode;
   $('bDrag').hidden = !p.cnt.silo;
   $('tools').querySelectorAll('[data-b]').forEach(e => { const t = e.dataset.b, c = bcost(p, t); e.querySelector('small').textContent = fmt(c); e.classList.toggle('no', p.gold < c); e.classList.toggle('on', !!m && m.k === 'b' && m.t === t); });
-  $('tools').querySelectorAll('[data-w]').forEach(e => { const t = e.dataset.w; e.classList.toggle('no', t !== 'omega' && (p.gold < WPN[t].c || (t === 'raid' ? !p.cnt.airport : !WPN[t].free && !p.cnt.silo))); e.classList.toggle('on', !!m && m.k === 'w' && m.t === t); });
+  { const e = $('tools').querySelector('[data-w="emb"] small'); if (e) e.textContent = fmt(embCost(S.pid)); }
+  $('tools').querySelectorAll('[data-w]').forEach(e => { const t = e.dataset.w; e.classList.toggle('no', t !== 'omega' && (p.gold < wpnCost(t) || (t === 'raid' ? !p.cnt.airport : !WPN[t].free && !p.cnt.silo))); e.classList.toggle('on', !!m && m.k === 'w' && m.t === t); });
   const tt = $('tTech'), tsum = Object.values(S.tech || {}).reduce((x, y) => x + y, 0); tt.querySelector('small').textContent = tsum + '/12';
   tt.classList.toggle('on', !$('techP').hidden);
   if (!$('techP').hidden) renderTech();
@@ -2943,6 +2998,8 @@ function renderDip() {
   if (vs) flags.push(`<span class="y">${svgI('crown')}Twój wasal</span>`);
   else if (bv) flags.push(`<span style="color:${light(bv.col, .45)}">${svgI('crown')}Wasal: ${esc(bv.name)}</span>`);
   if (!vs && al) flags.push(`<span class="g">${svgI('ally')}${bv ? 'Blok twojego sojusznika' : 'Sojusznik'}</span>`);
+  if (!me && hasEmb(S.pid, id)) flags.push(`<span class="g">${svgI('embassy')}Twoja ambasada</span>`);
+  if (!me && hasEmb(id, S.pid)) flags.push(`<span>${svgI('embassy')}Ma u ciebie ambasadę</span>`);
   if (myS) flags.push(`<span class="r">${svgI('sanction')}Objęte twoimi sankcjami</span>`);
   if (theirS) flags.push(`<span class="r">${svgI('sanction')}Sankcjonuje cię</span>`);
   if (n.sancBy && !me) flags.push(`<span>${svgI('sanction')}Pod sankcjami: ${n.sancBy}</span>`);
@@ -2958,7 +3015,7 @@ function renderDip() {
   const vlist = vassalsOf(id).map(v => esc(v.name));
   const canAct = !me && n.alive && p.alive;
   const canOrd = canAct && al && !bv && !n.isP, oT = canOrd && ordOpen === id ? orderTargets(n) : [], oSig = n.ord ? n.ord.k + n.ord.t : '';
-  const sig = [id, isCust(id), !!n.pwOff, n.wonN || 0, S.bank.loans.map(l => l.id + ':' + Math.ceil(Math.max(0, l.t + LOAN_WAIT - S.time) / (id === S.pid || l.id === id ? 1 : 1e9)) + ':' + Math.round(S.nat[l.id].gold / 200)).join(), blackout(n), Math.round(pwDep(n) * 10), JSON.stringify(n.herb), n.alive, al, vs, myS, theirS, canAct, flags.join(''), allies.join(), vlist.join(), ordOpen === id, oSig, oT.map(q => q.m + (q.land ? 'l' : 's')).join()].join('|');
+  const sig = [id, hasEmb(S.pid, id), hasEmb(id, S.pid), isCust(id), !!n.pwOff, n.wonN || 0, S.bank.loans.map(l => l.id + ':' + Math.ceil(Math.max(0, l.t + LOAN_WAIT - S.time) / (id === S.pid || l.id === id ? 1 : 1e9)) + ':' + Math.round(S.nat[l.id].gold / 200)).join(), blackout(n), Math.round(pwDep(n) * 10), JSON.stringify(n.herb), n.alive, al, vs, myS, theirS, canAct, flags.join(''), allies.join(), vlist.join(), ordOpen === id, oSig, oT.map(q => q.m + (q.land ? 'l' : 's')).join()].join('|');
   if (sig !== dipSig) {
     dipSig = sig;
     const acts = me && p.alive ? `${S.bank.loans.length ? `<div class="loans full"><div class="oh">Pożyczki (${S.bank.loans.length}/${loanCap()})</div>${S.bank.loans.map(l => `<div class="loan"><i style="background:${S.nat[l.id].col}"></i><span><b>${esc(S.nat[l.id].name)}</b><small>odda ${fmt(l.owe)} · ma ${fmt(S.nat[l.id].gold)}</small></span><button class="ob" data-act="dem" data-t="${l.id}" ${loanErr(l) ? 'disabled' : ''}>${loanErr(l) ? Math.ceil(l.t + LOAN_WAIT - S.time) + ' s' : 'Zażądaj zwrotu'}</button></div>`).join('')}</div>` : ''}<button class="ab full" data-act="herb">${svgHerb(n.herb, n.col, 'sm')}Zmień herb</button>` : !canAct ? '' : `
@@ -2979,6 +3036,7 @@ function renderDip() {
     <button class="ab" data-act="aid">${svgI('aid')}<span id="dAid"></span></button>
     <button class="ab" data-act="cam">${svgI('eye')}Pokaż na mapie</button>
     ${al ? '' : `<button class="ab full" data-act="spy">${svgI('spy')}<span id="dSpy"></span></button>`}
+    ${vs || hasEmb(S.pid, id) || (n.isP && MP.on && MP.mode === 'coop') ? '' : `<button class="ab gold full" data-act="emb">${svgI('embassy')}<span><b>Otwórz ambasadę</b><small id="dEmb"></small></span></button>`}
     ${al || (n.isP && MP.on && MP.mode === 'coop') ? '' : `<button class="ab full" data-act="prop">${svgI('prop')}<span id="dProp"></span></button>`}
     ${vs ? `<button class="ab" data-act="rel">${svgI('release')}Uwolnij</button>` : ''}
     ${loanOf(id) ? `<button class="ab gold full" data-act="dem" ${loanErr(loanOf(id)) ? 'disabled' : ''}>${svgI('bank')}<span><b>Zażądaj zwrotu ${fmt(loanOf(id).owe)}</b><small>${loanErr(loanOf(id)) || `Ma ${fmt(n.gold)} złota. ${n.gold >= loanOf(id).owe ? 'Spłaci dług' : 'Nie spłaci: odda połowę ziemi z budynkami'}`}</small></span></button>` : ''}
@@ -2997,6 +3055,7 @@ function renderDip() {
   if ($('dOrd')) { const o = n.ord; $('dOrd').textContent = !o ? (vs ? 'Idzie za tobą: atakuje twoich wrogów' : 'Brak: robi, co chce') : `${o.k === 'atk' ? 'Atak na ' + S.nat[o.t].name : 'Broni się'} · ${Math.max(0, Math.ceil(o.end - S.time))} s`; }
   if ($('dAnx')) { const e = annexErr(n); $('dAnx').textContent = e || `Gotowe, koszt ${fmt(annexCost(n))} złota`; $('dAnx').closest('button').classList.toggle('ready', !e); }
   if ($('dCap')) { const c = surrenderInfo(id); $('dCap').textContent = n.demCd > S.time ? `Kolejne żądanie za ${Math.ceil(n.demCd - S.time)} s` : c.txt; $('dCap').closest('button').classList.toggle('ready', c.ok && n.demCd <= S.time); }
+  if (canAct && $('dEmb')) { const e = embErr(S.pid, id); $('dEmb').textContent = e && !/kosztuje/.test(e) ? e : `${fmt(embCost(S.pid))} złota · lepsze relacje, poparcie i szansa na sojusz`; $('dEmb').closest('button').classList.toggle('ready', !e); }
   if (canAct && $('dProp')) { const pr = propOf(n, S.pid), mo = moraleOf(n), cd = (p.propCd || 0) - S.time; $('dProp').textContent = `Propaganda (${fmt(WPN.prop.c)})${S.adj[S.pid * S.NN + id] > 0 ? ` · poparcie ${Math.round(pr)}%` : ' · brak granicy'} · morale ${moraleWord(mo)}${cd > 0 ? ` · ${Math.ceil(cd)} s` : ''}`; }
   if (canAct && $('dSpy')) { const c = spiesIn(id); $('dSpy').textContent = `Wyślij szpiega (${fmt(SPY_C)} złota)${c ? ` · działa: ${c}/${SPY_MAX}` : ''}`; }
   if (canAct) { const ratio = +$('ratio').value; if ($('dAtk')) $('dAtk').textContent = vs ? `Wyślij ${ratio}% (${fmt(p.troops * ratio / 100)}). Wasal się nie broni` : `Atakuj (${ratio}% · ${fmt(p.troops * ratio / 100)})`; $('dAid').textContent = `Pomoc: ${fmt(p.gold * .25)} złota`; }
@@ -3013,7 +3072,7 @@ $('dip').addEventListener('click', e => {
   else if (act === 'o-atk') { dipAct(act, id, +b.dataset.t); ordOpen = 0; }
   else if (act === 'o-def' || act === 'o-free') { dipAct(act, id); ordOpen = 0; }
   else if (['atk', 'ally', 'sanc', 'aid', 'spy', 'cap', 'anx', 'rel'].includes(act)) dipAct(act, id, 0, +$('ratio').value);
-  else if (act === 'prop') { const e = dipAct(act, id); if (e) hint(e, true); }
+  else if (act === 'prop' || act === 'emb') { const e = dipAct(act, id); if (e) hint(e, true); else if (act === 'emb') dipSig = ''; }
   else if (act === 'o-map') { ordOpen = 0; S.mode = { k: 'o', t: id }; syncTools(); closeDip(); hint(`Rozkaz dla ${n.name}: kliknij państwo, które ma zaatakować`, false, 9000); return; }
   else if (act === 'cam') { cam.x = n.lx; cam.y = n.ly; cam.z = Math.max(cam.z, cam.fit * 2); clampCam(); }
   renderDip();
@@ -3028,6 +3087,7 @@ function dipAct(act, id, t, ratio) { // wszystko, co zmienia świat (u klienta i
   else if (act === 'sanc') { if (team) return; const v = !sancOn(S.pid, id); setSanc(S.pid, id, v); log(v ? `Nakładasz sankcje na ${nm(n)}` : `Znosisz sankcje wobec ${nm(n)}`, 'dip', 'sanction', null, 7); }
   else if (act === 'aid') sendAid(id);
   else if (act === 'spy') { if (team) return; sendSpy(id); }
+  else if (act === 'emb') return openEmbassy(S.pid, id);
   else if (act === 'prop') { if (team) return 'To twój sojusznik z drużyny'; return propaganda(S.pid, id, n.lx, n.ly); }
   else if (act === 'cap') demandSurrender(id);
   else if (act === 'anx') annexVassal(id);
@@ -3373,7 +3433,7 @@ function serialize() {
     v: 1, cfg: CFG, time: S.time, tension: S.tension, rl, rad,
     nat: S.nat.slice(1).map(n => ({ id: n.id, name: n.name, col: n.col, isP: n.isP, pers: n.pers, gov: n.gov, alive: n.alive, troops: Math.round(n.troops + (back[n.id] || 0)), gold: Math.round(n.gold), cap: n.cap, nukes: n.nukes, lastNuke: n.lastNuke, peak: n.peak, vas: n.vas, loy: Math.round(n.loy), vasT: n.vasT || 0, ord: n.ord, herb: n.herb, blackT: n.blackT || 0, pwT: n.pwT || 0 })),
     bld: S.bld.map(b => [b.type, b.owner, b.i]), res: (S.res || []).map(r => [r.type, r.i]), nextEv: S.nextEv || 0,
-    rel: Array.from(S.rel, x => Math.round(x)), base: Array.from(S.base, x => Math.round(x)), ally: Array.from(S.ally), sanc: Array.from(S.sanc), st: S.st, cheat: !!S.cheat, auto: !!S.auto, tech: S.tech, spies: S.spies || [], wc: S.wc, pw: { cust: S.pw.cust, cd: S.pw.cd }, loans: S.bank.loans, won: S.won, nextWon: S.nextWon, cam: [cam.x, cam.y, cam.z],
+    rel: Array.from(S.rel, x => Math.round(x)), base: Array.from(S.base, x => Math.round(x)), ally: Array.from(S.ally), sanc: Array.from(S.sanc), st: S.st, cheat: !!S.cheat, auto: !!S.auto, tech: S.tech, spies: S.spies || [], wc: S.wc, pw: { cust: S.pw.cust, cd: S.pw.cd }, loans: S.bank.loans, won: S.won, emb: S.emb, nextWon: S.nextWon, cam: [cam.x, cam.y, cam.z],
   };
 }
 function restore(d) {
@@ -3390,7 +3450,7 @@ function restore(d) {
   for (const [type, owner, ci] of d.bld) { const b = { type, owner, i: ci, x: ci % G.W, y: (ci / G.W) | 0, cd: 0, t: 0 }; S.bld.push(b); S.bAt.set(ci, b); }
   S.adj = new Float32Array(NN * NN); S.coast = new Float32Array(NN);
   S.rel = Float32Array.from(d.rel); S.base = Float32Array.from(d.base); S.ally = Uint8Array.from(d.ally); S.sanc = Uint8Array.from(d.sanc);
-  S.time = d.time; S.tension = d.tension; S.st = d.st; S.cheat = !!d.cheat; S.auto = !!d.auto; S.tech = d.tech || { army: 0, econ: 0, def: 0, log: 0 }; S.spies = d.spies || []; S.wc = Object.assign(newWc(), d.wc || { next: d.time + 60 }); S.pw = { cust: (d.pw && d.pw.cust) || [], cd: d.time + 20, req: null }; for (const id of S.pw.cust) if (S.nat[id]) S.nat[id].pwOn = true; $('pwReq').hidden = true; S.bank = { loans: (d.loans || []).filter(l => S.nat[l.id]), cd: d.time + 30, req: null }; S.won = d.won || []; S.wonPre = null; S.nextWon = d.nextWon ?? Math.max(d.time + 60, WON_T); S.phase = 'play'; buildTools();
+  S.time = d.time; S.tension = d.tension; S.st = d.st; S.cheat = !!d.cheat; S.auto = !!d.auto; S.tech = d.tech || { army: 0, econ: 0, def: 0, log: 0 }; S.spies = d.spies || []; S.emb = d.emb || []; S.wc = Object.assign(newWc(), d.wc || { next: d.time + 60 }); S.pw = { cust: (d.pw && d.pw.cust) || [], cd: d.time + 20, req: null }; for (const id of S.pw.cust) if (S.nat[id]) S.nat[id].pwOn = true; $('pwReq').hidden = true; S.bank = { loans: (d.loans || []).filter(l => S.nat[l.id]), cd: d.time + 30, req: null }; S.won = d.won || []; S.wonPre = null; S.nextWon = d.nextWon ?? Math.max(d.time + 60, WON_T); S.phase = 'play'; buildTools();
   recount(); passes(); calcSanctions(); S.dirty = true;
   [cam.x, cam.y, cam.z] = d.cam;
   $('menu').hidden = true; $('hud').hidden = false;
@@ -3735,7 +3795,7 @@ function mpFlush() {
       if (has) { nd[k] = d; any = true; }
     }
     if (any) u.n = nd;
-    const g = { te: r1(S.tension), wc: S.wc, won: S.won, wp: S.wonPre, nw: r1(S.nextWon), ov: S.over };
+    const g = { te: r1(S.tension), wc: S.wc, won: S.won, wp: S.wonPre, nw: r1(S.nextWon), ov: S.over, em: S.emb };
     const gj = JSON.stringify(g); if (full || gj !== MP.gj) { MP.gj = gj; u.g = g; }
   }
   // budynki: przy każdej zmianie i co sekundę (czas odnowienia)
@@ -3810,7 +3870,7 @@ function mpApply(m) {
   if (u.rel) { S.rel = Float32Array.from(u.rel); S.ally = Uint8Array.from(u.al); S.sanc = Uint8Array.from(u.sa); }
   if (u.res) S.res = u.res.map(([type, i]) => ({ type, i, x: i % G.W, y: (i / G.W) | 0 }));
   if (u.rad) { S.rad.fill(0); for (let k = 0; k < u.rad.length; k += 2) S.rad[u.rad[k]] = u.rad[k + 1] / 100; S.radAny = u.rad.length > 0; S.dirty = true; }
-  if (u.g) { const g = u.g; S.tension = g.te; S.wc = g.wc; S.won = g.won || []; S.wonPre = g.wp; S.nextWon = g.nw; S.over = g.ov; }
+  if (u.g) { const g = u.g; S.tension = g.te; S.wc = g.wc; S.won = g.won || []; S.emb = g.em || []; S.wonPre = g.wp; S.nextWon = g.nw; S.over = g.ov; }
   if (u.sl != null) MP.sl = u.sl;
   if (S.fx.length > 400) S.fx.splice(0, S.fx.length - 400);
   if (u.fx) for (const f of u.fx) { S.fx.push(f); if (f.k === 'boom') sfx(f.nuc ? 'boom' : 'hit', f.nuc ? .8 : .35); }
@@ -4057,5 +4117,5 @@ $('bChat').onclick = () => { if (MP.on) openChat(); };
 mpModeUI();
 
 /* hak testowy (headless) */
-window.__heg = { get MP() { return MP; }, propaganda, moraleOf, meetCall, openMeet, closeMeet, get MT() { return MT; }, setOwner, offerAlly, humans, mpFlush, attackCell, dipAct, chat, wcVote, wcBuy, asP, serialize, restore, ICONS, svgI, get S() { return S; }, get G() { return G; }, get cam() { return cam; }, newGame, trySpawn, tick, startAttack, launchWeapon, build, setMode, clickMap, openHerb, setHerb, detonate, wonArrowAt, answerPower, cutPower, answerLoan, demandLoan, stepBank, spawnWonder, wonderSecond, loanCap, stepPower, pwCap, pwPrice, fireRaid, raidErr, openCouncil, voteCouncil, closeCouncil, wcApply, get WC() { return WC; }, svgHerb, randHerb, botVassal, vassalsOf, fireSalvo, salvoErr, demandSurrender, surrenderInfo, makeVassal, annexVassal, annexErr, giveOrder, isAllied, openDip, serialize, get aim() { return aim; } };
+window.__heg = { get MP() { return MP; }, openEmbassy, hasEmb, embCost, propaganda, moraleOf, meetCall, openMeet, closeMeet, get MT() { return MT; }, setOwner, offerAlly, humans, mpFlush, attackCell, dipAct, chat, wcVote, wcBuy, asP, serialize, restore, ICONS, svgI, get S() { return S; }, get G() { return G; }, get cam() { return cam; }, newGame, trySpawn, tick, startAttack, launchWeapon, build, setMode, clickMap, openHerb, setHerb, detonate, wonArrowAt, answerPower, cutPower, answerLoan, demandLoan, stepBank, spawnWonder, wonderSecond, loanCap, stepPower, pwCap, pwPrice, fireRaid, raidErr, openCouncil, voteCouncil, closeCouncil, wcApply, get WC() { return WC; }, svgHerb, randHerb, botVassal, vassalsOf, fireSalvo, salvoErr, demandSurrender, surrenderInfo, makeVassal, annexVassal, annexErr, giveOrder, isAllied, openDip, serialize, get aim() { return aim; } };
 }
