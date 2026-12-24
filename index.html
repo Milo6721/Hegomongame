@@ -66,7 +66,7 @@
 <div id="techP" class="pn" hidden><div class="th"><span data-ic="tech"></span><b>Technologie</b><small>Ulepszenia działają do końca gry</small><button class="cb" id="techX" aria-label="Zamknij" data-ic="close"></button></div><div id="techL"></div></div>
 <div id="code" hidden><span>Kod</span><input id="codeIn" inputmode="numeric" autocomplete="off" maxlength="12"><button id="codeOk" class="btn2">OK</button><button id="codeX" class="btn2" aria-label="Zamknij">×</button></div>
 <div id="hint" class="fade"></div>
-<div id="spawnHint" hidden><b>Wybierz miejsce na stolicę</b><span>Kliknij ląd z dala od innych państw. Równiny i wybrzeża rosną najszybciej.</span><div id="spawnMp"></div></div>
+<div id="spawnHint" hidden><b>Wybierz miejsce na stolicę</b><span id="spawnTx">Kliknij ląd z dala od innych państw. Równiny i wybrzeża rosną najszybciej.</span><div id="spawnMp"></div></div>
 
 <div id="menu" class="ov">
   <div class="card">
@@ -81,7 +81,8 @@
     <div class="form">
       <label><span>Państwa przeciwników <b id="fBotsV">14</b></span><input type="range" id="fBots" min="3" max="30" step="1" value="14"></label>
       <div class="fld"><span>Poziom trudności</span><div class="seg" id="fDiff"></div></div>
-      <div class="fld"><span>Typ mapy</span><div class="seg" id="fMap"></div></div>
+      <div class="fld"><span>Tryb gry <small class="fh">Wyspy: każdy na swojej wyspie, wojna flot</small></span><div class="seg" id="fGm"></div></div>
+      <div class="fld" id="fMapF"><span>Typ mapy</span><div class="seg" id="fMap"></div></div>
       <div class="fld"><span>Rozmiar świata</span><div class="seg" id="fSize"></div></div>
       <div class="fld"><span>Mgła wojny <small class="fh">widzisz tylko swoje ziemie i pas wokół nich</small></span><div class="seg" id="fFog"></div></div>
       <label><span>Ziarno mapy</span><div class="row"><input id="fSeed" inputmode="numeric" maxlength="7" autocomplete="off"><button type="button" class="btn2" id="fRoll">Losuj świat</button></div></label>
@@ -94,6 +95,7 @@
         <button type="button" data-m="coop" class="on"><span data-ic="ally"></span><b>Razem przeciw botom</b><small>Gracze są w stałym sojuszu. Wygrywacie razem, gdy znikną boty albo wasza drużyna zajmie 90% lądu.</small></button>
         <button type="button" data-m="ffa"><span data-ic="attack"></span><b>Każdy na każdego</b><small>Inni gracze to rywale, tak jak boty. Wygrywa ten, kto pierwszy zajmie 90% lądu.</small></button>
       </div>
+      <div class="fld"><span>Świat <small class="fh">Wyspy: każdy na swojej wyspie, wojna flot</small></span><div class="seg" id="fGmMp"></div></div>
       <div class="fld"><span>Mgła wojny <small class="fh">gracze z mgłą trafiają do osobnej kolejki</small></span><div class="seg" id="fFogMp"></div></div>
       <button id="mpQuick" class="primary"><span data-ic="users"></span>Szybka gra</button>
       <p class="mpn">Dobiera cię z innymi graczami. Gra rusza, gdy dołączy co najmniej jedna osoba (do 4). Świat uzupełnia 10 botów.</p>
@@ -194,6 +196,8 @@
       <dt>Multiplayer</dt><dd>W menu wybierz zakładkę Multiplayer. Szybka gra dobiera cię z innymi (2 do 4 osób) i dokłada boty. Utwórz pokój, żeby zagrać ze znajomymi: wyślij im kod albo link. Tryb Razem przeciw botom: gracze są w stałym sojuszu i wygrywają wspólnie. Tryb Każdy na każdego: wygrywa pierwszy, kto zajmie 90% lądu. Enter otwiera czat. W grze wieloosobowej nie ma pauzy ani przyspieszania, a Rada Świata głosuje bez zatrzymywania gry.</dd>
       <dt>Cuda świata</dt><dd>Od 4. minuty co 5 minut pojawia się różowy kwadrat, czyli cud świata (najwyżej 3). Kto ma tę ziemię, zarabia o 20% więcej. Zdobądź go atakiem albo desantem. Bomby go nie niszczą, a przejmuje go ten, kto zajmie ziemię.</dd>
       <dt>Zebranie (K)</dt><dd>Złoty przycisk „Zebranie” przy zegarze. Za 800 złota zwołujesz przedstawicieli państw i przedstawiasz jedną sprawę: koalicję przeciw wybranemu państwu, wspólne sankcje, pakt o nieagresji, prośbę o złoto albo zniesienie sankcji wobec ciebie. Gra stoi, a każde państwo samo decyduje, czy się zgodzi. Chętniej zgadzają się przyjaciele i wrogowie celu. Zebranie możesz zwołać co 2 minuty. W multiplayerze gra się nie zatrzymuje, a inni gracze dostają pytanie z przyciskami.</dd>
+      <dt>Tryb Wyspy</dt><dd>Osobny tryb gry (solo i multiplayer). Każde państwo zaczyna na własnej wyspie podobnej wielkości, a kilka wysp jest wolnych. Desant wypływa tylko z portu, więc port to podstawa. Nie ma desantu spadochronowego. W technologiach dochodzi gałąź Flota.</dd>
+      <dt>Okręt wojenny (J) i Flota (F)</dt><dd>Okręt (tylko w trybie Wyspy) wypływa z twojego najbliższego portu na wskazane morze i tam patroluje. Ostrzeliwuje wrogie okręty i desanty, które przepływają w jego zasięgu, i spowalnia je, więc dobrze ustawiona flota zatapia desant, zanim dopłynie. Okręty stojące przy wrogim porcie blokują go: port nie zarabia, a desant z niego nie wypłynie. Masz 3 okręty plus 2 za każdy port (najwięcej 12). Klawisz F wysyła całą flotę w jedno miejsce. Aby wysłać jeden okręt, kliknij go, a potem kliknij morze. Rakiety i atomówki też zatapiają okręty. Technologia Flota daje więcej siły ognia, pancerza i zasięgu.</dd>
       <dt>Mgła wojny</dt><dd>Osobny tryb, do włączenia w menu (gra solo i multiplayer). Stolicę wybierasz, widząc całą mapę. Potem widzisz tylko swoje ziemie, ziemie sojuszników i pas kilku pól wokół nich. Resztę świata zasłania mgła: nie wiesz, kto tam rządzi ani jak duże jest państwo. W rankingu i w panelu państwa zamiast liczb jest „?”. Możesz atakować na ślepo. Desant, okręty, rakiety i bombowce odsłaniają teren wokół miejsca, w które lecą. Ambasada odsłania okolice stolicy danego kraju i pokazuje jego dane, szpieg też.</dd>
       <dt>Przekupienie wasala</dt><dd>Gdy masz ambasadę w kraju, który jest wasalem innego państwa, w jego panelu pojawia się „Przekup wasala”. Łapówka zależy od wielkości wasala. Szansa rośnie, gdy wasal ma niską lojalność, dobre relacje z tobą i gdy jesteś silniejszy od jego zwierzchnika. Udane przekupstwo daje ci nowego wasala, a nieudane zamyka ambasadę i rozwściecza zwierzchnika.</dd>
       <dt>Ambasada (H)</dt><dd>Wybierz Ambasadę na dolnym pasku i kliknij obce państwo (albo prawy klik → Otwórz ambasadę). Pierwsza kosztuje 2k złota, każda kolejna więcej, najwyżej 8. Ambasada stale poprawia relacje z tym krajem, powoli podnosi twoje poparcie (do 50%) i wzmacnia tam propagandę o 40%. Państwo z twoją ambasadą chętniej zgadza się na zebraniach, łatwiej przyjmuje sojusz i samo go proponuje. Gdy zaatakujesz ten kraj, wydali twoją ambasadę. Flaga w twoich barwach obok stolicy pokazuje, gdzie ją masz.</dd>

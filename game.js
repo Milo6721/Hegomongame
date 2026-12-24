@@ -52,6 +52,8 @@ const ICONS = {
   sanction: [['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8M12 6.6v10.8M14.6 9.3c-.5-.8-1.5-1.3-2.6-1.3-1.5 0-2.6.8-2.6 1.9 0 2.7 5.2 1.4 5.2 4.2 0 1.1-1.1 2-2.6 2-1.2 0-2.2-.5-2.8-1.4']],
   attack: [['M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 11.2v1.6']],
   boat: [['M2.5 14.5h19l-3.2 5H5.7zM5.5 14.5v-4h8.8l3.2 4M8.5 10.5V6.2h3.6v4.3']],
+  warship: [['M2 15h20l-2.8 4.6H4.8zM5.5 15v-2.8h10.5l2 2.8M8.5 12.2V9.4h4.4v2.8M12.9 10.4h7M7 6.5v2.9']],
+  fleet: [['M2.5 10h11l-1.9 3.2H4.4zM5 10V8.2h5.4V10M9.5 17.6h12l-2 3.4h-8zM12.3 17.6v-1.9h5.8v1.9M17 3.5l3.5 3.2-3.5 3.2M14 6.7h6.4']],
   mobil: [['M3.5 12.5l6.5-4 6.5 4M3.5 18l6.5-4 6.5 4M19.5 3v6.5M16.2 6.2h6.6']],
   aid: [['M3 7.5l9-4 9 4-9 4zM3 7.5v9.5l9 4 9-4V7.5M12 11.5V21M7.5 5.5l9 4']],
   ally: [['M10 13.6a4.2 4.2 0 0 0 6 .3l3-3a4.2 4.2 0 0 0-6-6l-1.1 1.1M14 10.4a4.2 4.2 0 0 0-6-.3l-3 3a4.2 4.2 0 0 0 6 6l1.1-1.1']],
@@ -189,7 +191,9 @@ const BLD = {
   airport: { n: 'Lotnisko', ic: 'airport', c: 5000, g: 1.5, k: '7', d: 'Baza 5 bombowców do nalotów (klawisz P). Rakiety, salwy i szpiedzy go nie zniszczą, tylko atomówka i bomba H' },
 };
 const WPN = {
-  para: { n: 'Desant', ic: 'para', c: 1200, R: 5, v: 55, k: 'B', p: 0, free: true, d: 'Samolot zrzuca 25% twojego wojska w dowolne miejsce, także za morzem. Nie potrzeba silosu ani granicy' },
+  ship: { n: 'Okręt', ic: 'warship', c: 1800, R: 2, v: 1, k: 'J', p: 0, free: true, isl: true, d: 'Okręt wojenny wypływa z twojego najbliższego portu na wskazane morze i tam czeka na patrolu. Ostrzeliwuje wrogie okręty i desanty, które przepływają obok, a wrogie porty w zasięgu są zablokowane. Ulepszysz go w technologiach (Flota)' },
+  fleet: { n: 'Flota', ic: 'fleet', c: 0, R: 2, v: 1, k: 'F', p: 0, free: true, isl: true, d: 'Wskaż morze: wszystkie twoje okręty płyną tam i patrolują. Aby wysłać jeden okręt, kliknij go, a potem kliknij morze' },
+  para: { n: 'Desant', noIsl: true, ic: 'para', c: 1200, R: 5, v: 55, k: 'B', p: 0, free: true, d: 'Samolot zrzuca 25% twojego wojska w dowolne miejsce, także za morzem. Nie potrzeba silosu ani granicy' },
   missile: { n: 'Rakieta', ic: 'missile', c: 900, R: 4, v: 70, k: 'Z', p: .6, d: 'Niszczy budynki i wojsko w promieniu 4 pól' },
   salvo: { n: 'Salwa', ic: 'salvo', c: 4500, R: 4, v: 70, k: 'R', p: .6, d: '5 rakiet naraz w różne miasta wskazanego państwa, bez sankcji świata. Skrót: przeciągnij ze swojej ziemi na wroga. Boty też jej używają, zwłaszcza w odwecie' },
   raid: { n: 'Nalot', ic: 'bomber', c: 2500, R: 3, v: 34, k: 'P', p: 0, free: true, d: '5 bombowców z lotniska niszczy fabryki, porty, silosy, miasta i inne budynki wskazanego państwa. Bez sankcji świata. Tarcze mogą zestrzelić część maszyn. Boty z lotniskiem też robią naloty' },
@@ -206,13 +210,16 @@ const TECH = {
   army: { n: 'Armia', ic: 'troops', lv: ['+15% przyrostu i limitu wojska, ataki tańsze o 8%', '+30% przyrostu i limitu, ataki tańsze o 16%', '+45% przyrostu i limitu, ataki tańsze o 24%'] },
   econ: { n: 'Gospodarka', ic: 'gold', lv: ['+20% dochodu', '+40% dochodu', '+60% dochodu'] },
   def: { n: 'Obrona', ic: 'fort', lv: ['Wróg płaci o 20% więcej za twoją ziemię', 'o 40% więcej', 'o 60% więcej'] },
+  nav: { n: 'Flota', ic: 'warship', isl: true, lv: ['Okręty: +35% siły ognia i pancerza, zasięg +1', '+70% siły i pancerza, zasięg +2', '+105% siły i pancerza, zasięg +3, szybsze okręty'] },
   log: { n: 'Logistyka', ic: 'boat', lv: ['Wolna ziemia tańsza o 20%, szybsze okręty', 'tańsza o 35%, okręty +40%', 'tańsza o 50%, okręty +60%'] }
 };
 const TECH_C = [2500, 7000, 16000];
 const tl = (n, k) => { if (!n.isP || !S) return 0; const T = n.id === S.pid ? S.tech : S.per && S.per[n.id] ? S.per[n.id].tech : null; return T ? T[k] || 0 : 0; };
 const DIFFS = { easy: { n: 'Łatwy', g: .75, ai: .6, th: 1.8, pb: -1.2, grace: 420, pg: 1.6, pd: 1.7, win: .5, nukeP: false, pl: .2, pf: 1.5 }, norm: { n: 'Normalny', g: .9, ai: .9, th: 1.3, pb: -.4, grace: 260, pg: 1.35, pd: 1.5, win: .55, nukeP: true, pl: .5, pf: 1.25 }, hard: { n: 'Trudny', g: 1.12, ai: 1.2, th: 1, pb: .3, grace: 100, pg: 1, pd: 1, win: .7, nukeP: true, pl: 1, pf: 1.05 }, brut: { n: 'Brutalny', g: 1.3, ai: 1.45, th: .75, pb: .6, grace: 40, pg: 1, pd: 1, win: .7, nukeP: true, pl: 1, pf: 1.05 } };
 const winShare = () => (DIFFS[CFG.diff] || DIFFS.norm).win;
-const MAPT = { cont: { n: 'Kontynenty', f: 2.3, fall: .6, land: .46 }, arch: { n: 'Archipelag', f: 3.7, fall: .35, land: .34 }, pang: { n: 'Pangea', f: 1.9, fall: 0, land: .6 } };
+const MAPT = { cont: { n: 'Kontynenty', f: 2.3, fall: .6, land: .46 }, arch: { n: 'Archipelag', f: 3.7, fall: .35, land: .34 }, pang: { n: 'Pangea', f: 1.9, fall: 0, land: .6 }, isl: { n: 'Wyspy', f: 3, fall: 0, land: .3, hide: true } };
+const GMS = { cls: { n: 'Klasyczny' }, isl: { n: 'Wyspy' } };
+const mapKind = () => (MP.on ? CFG.map : CFG.gm === 'isl' ? 'isl' : CFG.map);
 const SIZES = { s: { n: 'Mały', w: 360, h: 210 }, m: { n: 'Średni', w: 480, h: 280 }, l: { n: 'Duży', w: 640, h: 372 } };
 const PERS = {
   aggr: { n: 'Agresor', atk: .55, res: .22, nuke: .45 },
@@ -227,6 +234,7 @@ const NCOL = ['#c8423b', '#3a73d0', '#d6a12a', '#2f9c6a', '#8e4fb3', '#e07b39', 
 const PCOL = ['#3a73d0', '#c8423b', '#2f9c6a', '#d6a12a', '#8e4fb3', '#22a3b5', '#e07b39', '#e8e4da'];
 
 /* ---------------- szum i generator mapy ---------------- */
+const r1 = v => Math.round(v * 10) / 10;
 function makeNoise(seed) {
   const r = mulberry32(seed >>> 0), p = new Uint16Array(512), perm = [...Array(256).keys()];
   for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
@@ -244,14 +252,33 @@ function makeNoise(seed) {
 }
 const fbm = (f, x, y, o) => { let s = 0, a = 1, t = 0; for (let i = 0; i < o; i++) { s += a * f(x, y); t += a; a *= .5; x *= 2.03; y *= 2.03; } return s / t; };
 
-function genMap(W, H, type, seed) {
-  const N = W * H, cfg = MAPT[type];
+function genMap(W, H, type, seed, nIsl = 16) {
+  const N = W * H, cfg = MAPT[type], isl = type === 'isl';
+  let ISC = null;
+  if (isl) { // tryb Wyspy: każde państwo dostaje własną wyspę podobnej wielkości
+    let sd = (Math.abs(seed | 0) % 2147483646) + 1; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const n = Math.max(4, nIsl), cols = Math.max(2, Math.round(Math.sqrt(n * W / H))), rows = Math.ceil(n / cols);
+    const cw = (W - 12) / cols, ch = (H - 12) / rows, r0 = Math.min(cw, ch) * .4;
+    const cells = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r]);
+    for (let k = cells.length - 1; k > 0; k--) { const j = Math.floor(rr() * (k + 1)); [cells[k], cells[j]] = [cells[j], cells[k]]; }
+    ISC = cells.slice(0, n).map(([c, r]) => ({ x: 6 + (c + .5) * cw + (rr() - .5) * cw * .3, y: 6 + (r + .5) * ch + (rr() - .5) * ch * .3, r: r0 * (.92 + rr() * .16) }));
+  }
   const n1 = makeNoise(seed), n2 = makeNoise(seed + 1013), n3 = makeNoise(seed + 2027), n4 = makeNoise(seed + 3041), n5 = makeNoise(seed + 4057), n6 = makeNoise(seed + 5077);
   const e = new Float32Array(N), m = new Float32Array(N), sc = 1 / 280;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const sx = x * sc * 280 / H, sy = y * sc * 280 / H, i = y * W + x;
     const wx = fbm(n2, sx * 1.3, sy * 1.3, 3), wy = fbm(n3, sx * 1.3 + 7.3, sy * 1.3 + 2.1, 3);
-    let v = fbm(n1, sx * cfg.f + wx * 1.5, sy * cfg.f + wy * 1.5, 6);
+    let v;
+    if (isl) {
+      const qx = x + fbm(n2, sx * 5, sy * 5, 3) * ISC[0].r * .9, qy = y + fbm(n3, sx * 5 + 3.3, sy * 5 + 1.7, 3) * ISC[0].r * .9;
+      let d1 = 1e9, d2 = 1e9, r1c = 1;
+      for (const c of ISC) { const d = Math.hypot(qx - c.x, qy - c.y) / c.r * ISC[0].r; if (d < d1) { d2 = d1; d1 = d; r1c = c.r; } else if (d < d2) d2 = d; }
+      const R0 = ISC[0].r; // kanał między wyspami: min. ~12 pól wody
+      v = Math.min(1 - d1 / r1c * (r1c / R0), (d2 - d1 - 12) / R0) * .42 + fbm(n1, sx * 9, sy * 9, 4) * .07;
+      e[i] = v; m[i] = fbm(n4, sx * 3.4, sy * 3.4, 4) + fbm(n6, sx * 9, sy * 9, 2) * .25;
+      continue;
+    }
+    v = fbm(n1, sx * cfg.f + wx * 1.5, sy * cfg.f + wy * 1.5, 6);
     const rg = 1 - Math.abs(fbm(n5, sx * cfg.f * 1.7 + 3.1, sy * cfg.f * 1.7 + .7, 4)) * 2.2;
     if (rg > .4) v += (rg - .4) * .3 * clamp(v * 6 + .6, 0, 1);
     const dx = (x / W - .5) * 2, dy = (y / H - .5) * 2;
@@ -260,7 +287,7 @@ function genMap(W, H, type, seed) {
     e[i] = v; m[i] = fbm(n4, sx * 3.4, sy * 3.4, 4) + fbm(n6, sx * 9, sy * 9, 2) * .25;
   }
   const srt = Float32Array.from(e).sort();
-  const sea = srt[Math.floor(N * (1 - cfg.land))];
+  const sea = isl ? 0 : srt[Math.floor(N * (1 - cfg.land))];
   const land = new Uint8Array(N);
   for (let i = 0; i < N; i++) land[i] = e[i] >= sea ? 1 : 0;
   for (let x = 0; x < W; x++) { land[x] = 0; land[N - 1 - x] = 0; }
@@ -337,13 +364,25 @@ function genMap(W, H, type, seed) {
     }
     msz.push(qt);
   }
-  return { W, H, N, terr, sq, lpk, wpk, isCoast, mass, msz, landIdx: Int32Array.from(landIdx), coastIdx: Int32Array.from(coastIdx), land: landIdx.length };
+  let isles = null;
+  if (isl) { // środek każdej wyspy: najbliższe pole bez gór
+    isles = []; const seen = new Set();
+    for (const c of ISC) {
+      let bi = -1, bd = 1e9;
+      for (let y = Math.max(1, Math.floor(c.y - c.r)); y <= Math.min(H - 2, Math.ceil(c.y + c.r)); y++) for (let x = Math.max(1, Math.floor(c.x - c.r)); x <= Math.min(W - 2, Math.ceil(c.x + c.r)); x++) {
+        const i = y * W + x; if (!land[i] || terr[i] === T_MOUNT || terr[i] === T_SNOW || msz[mass[i]] < 150) continue;
+        const d = (x - c.x) ** 2 + (y - c.y) ** 2; if (d < bd) { bd = d; bi = i; }
+      }
+      if (bi >= 0 && !seen.has(mass[bi])) { seen.add(mass[bi]); isles.push({ i: bi, m: mass[bi] }); }
+    }
+  }
+  return { W, H, N, terr, sq, lpk, wpk, isCoast, mass, msz, isles, landIdx: Int32Array.from(landIdx), coastIdx: Int32Array.from(coastIdx), land: landIdx.length };
 }
 
 /* ---------------- stan ---------------- */
-let G = null, S = null, CFG = null;
+let G = null, S = null, CFG = null, SHM = null, shmStamp = 0;
 /* multiplayer: h = gospodarz liczy symulację, c = klient tylko rysuje i wysyła rozkazy */
-const MP = { fog: false, on: false, h: false, c: false, me: 1, mode: 'coop', quick: false, dc: [], cbs: new Map(), cbN: 0, ev: new Map(), uid: 0, lost: new Set(), wcId: 0, tk: 0 };
+const MP = { isl: false, fog: false, on: false, h: false, c: false, me: 1, mode: 'coop', quick: false, dc: [], cbs: new Map(), cbN: 0, ev: new Map(), uid: 0, lost: new Set(), wcId: 0, tk: 0 };
 const PERK = ['pw', 'bank', 'tech', 'st', 'spies', 'auto', 'spyNews', 'sancNews', 'joinNews'];
 const REM = () => MP.h && S.pid !== MP.me; // host liczy coś w imieniu innego gracza
 function humans() { const r = []; if (S) for (let k = 1; k < S.NN; k++) if (S.nat[k] && S.nat[k].isP) r.push(k); return r; }
@@ -369,10 +408,11 @@ const cam = { x: 0, y: 0, z: 1, fit: 1 };
 let OX = 0, OY = 0;
 
 const FOGS = { off: { n: 'Wyłączona' }, on: { n: 'Włączona' } };
-function defCfg() { return { fog: 'off', mpFog: 'off', mpMode: 'coop', name: 'Nowa Republika', col: PCOL[0], bots: 14, diff: 'norm', map: 'cont', size: 'm', seed: 10000 + ri(89999), herb: defHerb() }; }
+function defCfg() { return { gm: 'cls', mpGm: 'cls', fog: 'off', mpFog: 'off', mpMode: 'coop', name: 'Nowa Republika', col: PCOL[0], bots: 14, diff: 'norm', map: 'cont', size: 'm', seed: 10000 + ri(89999), herb: defHerb() }; }
 function loadCfg() {
   const d = defCfg();
   try { const s = JSON.parse(localStorage.getItem('hegemon.cfg') || 'null'); if (s && typeof s === 'object') for (const k in d) if (k in s && typeof s[k] === typeof d[k]) d[k] = s[k]; } catch (e) { }
+  if (!GMS[d.gm]) d.gm = 'cls'; if (!GMS[d.mpGm]) d.mpGm = 'cls'; if (d.map === 'isl') d.map = 'cont';
   if (!FOGS[d.fog]) d.fog = 'off'; if (!FOGS[d.mpFog]) d.mpFog = 'off';
   if (!DIFFS[d.diff]) d.diff = 'norm'; if (!MAPT[d.map]) d.map = 'cont'; if (!SIZES[d.size]) d.size = 'm';
   d.bots = clamp(d.bots | 0, 3, 30); d.seed = clamp(d.seed | 0, 1, 9999999); d.herb = fixHerb(d.herb);
@@ -382,7 +422,9 @@ function saveCfg() { try { localStorage.setItem('hegemon.cfg', JSON.stringify(CF
 
 function setupMap() {
   const sz = SIZES[CFG.size];
-  G = genMap(sz.w, sz.h, CFG.map, CFG.seed);
+  G = genMap(sz.w, sz.h, mapKind(), CFG.seed, (CFG.bots | 0) + 5);
+  SHM = new Uint32Array(G.N); shmStamp = 0;
+  { const e = $('spawnTx'); if (e) e.textContent = G.isles ? 'Kliknij wolną wyspę. Każde państwo ma własną wyspę, a wojna toczy się na morzu: zbuduj port i flotę.' : 'Kliknij ląd z dala od innych państw. Równiny i wybrzeża rosną najszybciej.'; }
   mc.width = G.W; mc.height = G.H;
   IMG = mctx.createImageData(G.W, G.H); PX = new Uint32Array(IMG.data.buffer);
   rc.width = G.W; rc.height = G.H; RIMG = rctx.createImageData(G.W, G.H); RPX = new Uint32Array(RIMG.data.buffer); radDrawn = true;
@@ -393,8 +435,8 @@ function blankState() {
   const N = G.N;
   S = {
     phase: 'menu', owner: new Uint8Array(N), rad: new Float32Array(N), dist: new Uint16Array(N),
-    nat: [null], NN: 1, attacks: [], boats: [], missiles: [], salvoQ: [], planes: [], wc: newWc(), pw: { cust: [], cd: 60, req: null }, bank: { loans: [], cd: 50, req: null }, won: [], emb: [], wonPre: null, nextWon: WON_T, spyNews: mkSpyNews(), sancNews: { on: [], off: [] }, joinNews: new Map(), fx: [], bld: [], bAt: new Map(),
-    tech: { army: 0, econ: 0, def: 0, log: 0 }, time: 0, t1: 0, t5: 0, tension: 0, speed: 1, paused: false, dirty: true, bDirty: false, pid: 1, hov: 0, sel: 0, mode: null,
+    nat: [null], NN: 1, attacks: [], boats: [], missiles: [], salvoQ: [], planes: [], wc: newWc(), pw: { cust: [], cd: 60, req: null }, bank: { loans: [], cd: 50, req: null }, won: [], emb: [], ships: [], shipId: 0, shipSel: 0, wonPre: null, nextWon: WON_T, spyNews: mkSpyNews(), sancNews: { on: [], off: [] }, joinNews: new Map(), fx: [], bld: [], bAt: new Map(),
+    tech: { army: 0, econ: 0, def: 0, log: 0, nav: 0 }, time: 0, t1: 0, t5: 0, tension: 0, speed: 1, paused: false, dirty: true, bDirty: false, pid: 1, hov: 0, sel: 0, mode: null,
     adj: new Float32Array(1), coast: new Float32Array(1), rel: new Float32Array(1), base: new Float32Array(1), ally: new Uint8Array(1), sanc: new Uint8Array(1),
     land: G.land, flash: 0, shake: 0, radAny: false, over: false, watch: false, minD: 20,
     st: { nukes: 0, kills: 0, peak: 0, peakT: 0, built: 0, start: 0 },
@@ -620,8 +662,17 @@ function retreat(k) { k.troops *= .7; endAttack(k); }
 function retreatId(id) { const k = S.attacks.find(q => q.id === id && q.a === S.pid); if (k) retreat(k); }
 
 /* ---------------- desant morski ---------------- */
-function waterPath(a, L) {
+function markPorts(a) { // woda przy niezablokowanych portach państwa a
+  shmStamp++; let any = false; const W = G.W;
+  for (const b of S.bld) if (b.owner === a && b.type === 'port' && !portBlocked(b)) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const x = b.x + dx, y = b.y + dy; if (x < 0 || y < 0 || x >= W || y >= G.H) continue;
+    const j = y * W + x; if (G.terr[j] < 2) { SHM[j] = shmStamp; any = true; }
+  }
+  return any;
+}
+function waterPath(a, L, ports = false) {
   const W = G.W, H = G.H, terr = G.terr, own = S.owner;
+  if (ports && !markPorts(a)) return null;
   bfsStamp++; let qh = 0, qt = 0;
   const lx = L % W, ly = (L / W) | 0;
   const seed = j => { if (terr[j] < 2 && VIS[j] !== bfsStamp) { VIS[j] = bfsStamp; PREV[j] = -1; BQ[qt++] = j; } };
@@ -629,7 +680,7 @@ function waterPath(a, L) {
   let end = -1;
   while (qh < qt) {
     const c = BQ[qh++], x = c % W, y = (c / W) | 0;
-    if ((x > 0 && own[c - 1] === a && terr[c - 1] >= 2) || (x < W - 1 && own[c + 1] === a && terr[c + 1] >= 2) || (y > 0 && own[c - W] === a && terr[c - W] >= 2) || (y < H - 1 && own[c + W] === a && terr[c + W] >= 2)) { end = c; break; }
+    if (ports ? SHM[c] === shmStamp : (x > 0 && own[c - 1] === a && terr[c - 1] >= 2) || (x < W - 1 && own[c + 1] === a && terr[c + 1] >= 2) || (y > 0 && own[c - W] === a && terr[c - W] >= 2) || (y < H - 1 && own[c + W] === a && terr[c + W] >= 2)) { end = c; break; }
     if (x > 0) { const j = c - 1; if (terr[j] < 2 && VIS[j] !== bfsStamp) { VIS[j] = bfsStamp; PREV[j] = c; BQ[qt++] = j; } }
     if (x < W - 1) { const j = c + 1; if (terr[j] < 2 && VIS[j] !== bfsStamp) { VIS[j] = bfsStamp; PREV[j] = c; BQ[qt++] = j; } }
     if (y > 0) { const j = c - W; if (terr[j] < 2 && VIS[j] !== bfsStamp) { VIS[j] = bfsStamp; PREV[j] = c; BQ[qt++] = j; } }
@@ -657,7 +708,9 @@ function launchBoat(a, L, troops) {
   if (A.boats >= 3) return 'Masz już 3 okręty w drodze';
   if (S.owner[L] > 0 && !ownVassal(a, S.owner[L]) && truceErr()) return truceErr();
   troops = Math.min(troops, A.troops); if (troops < 20) return 'Za mało wojska na desant';
-  const path = waterPath(a, L); if (!path) return 'Brak drogi morskiej do tego wybrzeża';
+  if (G.isles && !A.cnt.port) return 'Na wyspach desant wypływa tylko z portu. Zbuduj port (klawisz 4)';
+  if (G.isles && !markPorts(a)) return 'Wszystkie twoje porty blokuje wroga flota. Przegoń ją swoimi okrętami';
+  const path = waterPath(a, L, !!G.isles); if (!path) return 'Brak drogi morskiej do tego wybrzeża';
   if (path.length > 650) return 'Za daleko na desant';
   let fast = false;
   const d0 = path[0], dx0 = d0 % G.W, dy0 = (d0 / G.W) | 0;
@@ -670,7 +723,7 @@ function launchBoat(a, L, troops) {
 }
 function stepBoats(dt) {
   for (let j = S.boats.length - 1; j >= 0; j--) {
-    const b = S.boats[j]; b.pos += b.spd * dt; b.troops *= (1 - .004 * dt);
+    const b = S.boats[j]; b.pos += b.spd * dt * (b.slow > S.time ? .45 : 1); b.troops *= (1 - .004 * dt);
     if (b.pos >= b.path.length - 1) { S.boats.splice(j, 1); S.nat[b.a].boats--; landBoat(b); }
   }
 }
@@ -693,6 +746,154 @@ function landBoat(b) {
   if (T && T.cells <= 0) { /* eliminacja w pętli sekundowej */ }
 }
 
+/* ---------------- flota wojenna (tryb Wyspy) ---------------- */
+const SHIP = { c: 1800, hp: 100, dps: 13, R: 9, spd: 13, base: 3, perPort: 2, cap: 12 };
+const navLv = n => (n.isP ? tl(n, 'nav') : n.navLv || 0);
+const shipR = a => SHIP.R + navLv(S.nat[a]);
+const shipsOf = a => S.ships.filter(q => q.a === a);
+const shipCap = n => Math.min(SHIP.cap, SHIP.base + (n.cnt.port || 0) * SHIP.perPort);
+const shipCost = n => Math.round(SHIP.c * (1 + .12 * shipsOf(n.id).length) / 50) * 50;
+const friendly = (a, b) => a === b || isAllied(a, b) || ownVassal(a, b) || ownVassal(b, a);
+function shipHostile(a, b) { // czy okręty a strzelają do jednostek b
+  if (!b || friendly(a, b) || truceErr()) return false;
+  const A = S.nat[a]; if (HUM(a)) return true;
+  return rel(a, b) < -8 || (A.navHit && S.time - (A.navHit[b] ?? -1e9) < 40) || S.attacks.some(k => k.a === b && k.t === a);
+}
+function portBlocked(b) {
+  for (const q of S.ships) if (q.st === 'hold' && shipHostile(q.a, b.owner) && Math.hypot(q.x - b.x - .5, q.y - b.y - .5) <= shipR(q.a)) return true;
+  return false;
+}
+function nearWater(x, y, R = 8) {
+  const W = G.W, cx = clamp(Math.round(x), 0, W - 1), cy = clamp(Math.round(y), 0, G.H - 1);
+  let best = -1, bd = 1e9;
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+    const xx = cx + dx, yy = cy + dy; if (xx < 1 || yy < 1 || xx >= W - 1 || yy >= G.H - 1) continue;
+    const j = yy * W + xx, d = dx * dx + dy * dy; if (G.terr[j] < 2 && d < bd) { bd = d; best = j; }
+  }
+  return best;
+}
+function seaRoute(from, to) { // BFS po wodzie
+  if (from < 0 || to < 0) return null; if (from === to) return [from];
+  const W = G.W, H = G.H, terr = G.terr; bfsStamp++; let qh = 0, qt = 0;
+  BQ[qt++] = from; VIS[from] = bfsStamp; PREV[from] = -1;
+  while (qh < qt) {
+    const c = BQ[qh++]; if (c === to) break;
+    const x = c % W, y = (c / W) | 0;
+    if (x > 0) { const j = c - 1; if (terr[j] < 2 && VIS[j] !== bfsStamp) { VIS[j] = bfsStamp; PREV[j] = c; BQ[qt++] = j; } }
+    if (x < W - 1) { const j = c + 1; if (terr[j] < 2 && VIS[j] !== bfsStamp) { VIS[j] = bfsStamp; PREV[j] = c; BQ[qt++] = j; } }
+    if (y > 0) { const j = c - W; if (terr[j] < 2 && VIS[j] !== bfsStamp) { VIS[j] = bfsStamp; PREV[j] = c; BQ[qt++] = j; } }
+    if (y < H - 1) { const j = c + W; if (terr[j] < 2 && VIS[j] !== bfsStamp) { VIS[j] = bfsStamp; PREV[j] = c; BQ[qt++] = j; } }
+  }
+  if (VIS[to] !== bfsStamp) return null;
+  const p = []; for (let c = to; c !== -1; c = PREV[c]) p.push(c);
+  return p.reverse();
+}
+function shipGo(q, tx, ty) {
+  const t = nearWater(tx, ty, 10); if (t < 0) return 'Wskaż morze';
+  const p = seaRoute(nearWater(q.x, q.y, 4), t); if (!p) return 'Okręt nie dopłynie w to miejsce';
+  q.path = p; q.pos = 0; q.st = 'move'; q.tx = t % G.W + .5; q.ty = ((t / G.W) | 0) + .5; return null;
+}
+function buildShip(a, tx, ty) {
+  const A = S.nat[a];
+  if (!G.isles) return 'Okręty wojenne są tylko w trybie Wyspy';
+  if (!A.cnt.port) return 'Najpierw zbuduj port (klawisz 4)';
+  if (shipsOf(a).length >= shipCap(A)) return `Masz już ${shipCap(A)} okręty. Każdy port pozwala na 2 kolejne (najwięcej ${SHIP.cap})`;
+  const c = shipCost(A); if (A.gold < c) return `Okręt kosztuje ${fmt(c)} złota, brakuje ${fmt(c - A.gold)}`;
+  { const k = shipsOf(a).filter(q => Math.hypot(q.tx - tx, q.ty - ty) < 6).length; if (k) { tx += Math.cos(k * 2.4) * (1.6 + Math.sqrt(k) * 1.4); ty += Math.sin(k * 2.4) * (1.6 + Math.sqrt(k) * 1.4); } }
+  const t = nearWater(tx, ty, 10); if (t < 0) return 'Wskaż morze';
+  const ports = S.bld.filter(b => b.owner === a && b.type === 'port' && !portBlocked(b));
+  if (!ports.length) return 'Wszystkie twoje porty blokuje wroga flota';
+  ports.sort((p, q) => Math.hypot(p.x - tx, p.y - ty) - Math.hypot(q.x - tx, q.y - ty));
+  for (const b of ports.slice(0, 3)) {
+    const st = nearWater(b.x, b.y, 3); if (st < 0) continue;
+    const p = seaRoute(st, t); if (!p) continue;
+    A.gold -= c; const lv = navLv(A), hp = SHIP.hp * (1 + .35 * lv);
+    S.ships.push({ id: ++S.shipId, a, x: st % G.W + .5, y: ((st / G.W) | 0) + .5, h: 0, path: p, pos: 0, st: 'move', hp, mhp: hp, tx: t % G.W + .5, ty: ((t / G.W) | 0) + .5, fx: null });
+    if (HUM(a)) onP(a, () => sfx('build'));
+    return null;
+  }
+  return 'Z twoich portów nie da się dopłynąć w to miejsce';
+}
+function moveFleet(a, tx, ty, id = 0) {
+  const L = shipsOf(a).filter(q => !id || q.id === id); if (!L.length) return id ? 'Ten okręt już nie istnieje' : 'Nie masz okrętów. Zbuduj okręt (klawisz J)';
+  let ok = 0, err = null;
+  L.forEach((q, k) => { const an = k * 2.4, d = k ? 1.6 + Math.sqrt(k) * 1.4 : 0; const e = shipGo(q, tx + Math.cos(an) * d, ty + Math.sin(an) * d); if (e) err = e; else ok++; });
+  return ok ? null : err;
+}
+let orderShip = (id, x, y) => moveFleet(S.pid, x, y, id | 0);
+function stepShips(dt) {
+  if (!S.ships.length) return;
+  for (let j = S.ships.length - 1; j >= 0; j--) {
+    const q = S.ships[j], A = S.nat[q.a];
+    if (!A || !A.alive || q.hp <= 0) { if (q.hp <= 0) shipSunk(q); S.ships.splice(j, 1); continue; }
+    const lv = navLv(A);
+    if (q.st === 'move' && q.path) {
+      q.pos += SHIP.spd * (1 + (lv >= 3 ? .3 : 0)) * dt;
+      const L = q.path.length - 1, W = G.W, k = Math.min(L, q.pos), i0 = Math.floor(k), i1 = Math.min(L, i0 + 1), f = k - i0;
+      const x0 = q.path[i0] % W + .5, y0 = ((q.path[i0] / W) | 0) + .5, x1 = q.path[i1] % W + .5, y1 = ((q.path[i1] / W) | 0) + .5;
+      const nx = x0 + (x1 - x0) * f, ny = y0 + (y1 - y0) * f; if (nx !== q.x || ny !== q.y) q.h = Math.atan2(ny - q.y, nx - q.x);
+      q.x = nx; q.y = ny;
+      if (q.pos >= L) { q.st = 'hold'; q.path = null; }
+    }
+    // walka
+    const R = SHIP.R + lv, pw = 1 + .35 * lv; q.fx = null;
+    let tgt = null, td = 1e9;
+    for (const o of S.ships) if (o !== q && o.hp > 0 && shipHostile(q.a, o.a)) { const d = Math.hypot(o.x - q.x, o.y - q.y); if (d <= R && d < td) { td = d; tgt = o; } }
+    if (tgt) {
+      tgt.hp -= SHIP.dps * pw * dt; q.fx = [tgt.x, tgt.y]; navHit(q.a, tgt.a);
+      if (tgt.hp <= 0 && !tgt.killed) { tgt.killed = q.a; }
+      continue;
+    }
+    for (let k = S.boats.length - 1; k >= 0; k--) {
+      const b = S.boats[k]; if (!shipHostile(q.a, b.a) && !(b.t && friendly(q.a, b.t) && !friendly(q.a, b.a))) continue;
+      const [bx, by] = boatPos(b, b.pos), d = Math.hypot(bx - q.x, by - q.y); if (d > R) continue;
+      b.slow = S.time + .25; b.troops -= dt * (b.troops * .34 * pw + 25); q.fx = [bx, by]; navHit(q.a, b.a);
+      if (b.troops < 15) {
+        S.boats.splice(k, 1); S.nat[b.a].boats--; S.fx.push({ k: 'boom', x: bx, y: by, R: 2.5, t: 0, dur: .9, nuc: false, puffs: null });
+        onP(q.a, () => log(`Twój okręt zatapia desant ${nm(S.nat[b.a])}`, 'good', 'warship', [['Pokaż', '', camAct(bx, by)]], 6));
+        if (HUM(b.a)) onP(b.a, () => log(`Flota ${nm(A)} zatopiła twój desant`, 'bad', 'warship', [['Pokaż', '', camAct(bx, by)]], 8));
+      }
+      break;
+    }
+  }
+}
+function navHit(a, b) {
+  const B = S.nat[b]; (B.navHit || (B.navHit = {}))[a] = S.time;
+  const A = S.nat[a]; if ((A.navW || (A.navW = {}))[b] > S.time) return;
+  A.navW[b] = S.time + 15; addRel(a, b, -6);
+  if (HUM(a)) onP(a, () => markWar(b));
+  if (HUM(b)) onP(b, () => log(`Flota ${nm(A)} ostrzeliwuje twoje jednostki na morzu`, 'bad', 'warship', null, 7));
+}
+function shipSunk(q) {
+  S.fx.push({ k: 'boom', x: q.x, y: q.y, R: 3, t: 0, dur: 1.1, nuc: false, puffs: null });
+  const A = S.nat[q.a], K = S.nat[q.killed];
+  if (HUM(q.a)) onP(q.a, () => log(`${K ? nm(K) + ' zatapia' : 'Stracono'} twój okręt`, 'bad', 'warship', [['Pokaż', '', camAct(q.x, q.y)]], 7));
+  if (K && HUM(K.id)) onP(K.id, () => log(`Zatopiony okręt ${nm(A)}`, 'good', 'warship', [['Pokaż', '', camAct(q.x, q.y)]], 6));
+  if (S.shipSel === q.id) S.shipSel = 0;
+}
+function botNavy(n) { // boty w trybie Wyspy: okręty, ulepszenia, patrole
+  if (!n.cnt.port) return;
+  const lv = n.navLv || 0, D = DIFFS[CFG.diff], Pp = PERS[n.pers] || PERS.opp;
+  if (lv < 3 && S.time > 160 && n.gold > TECH_C[lv] * 1.7 && rnd() < .3 * D.ai) { n.gold -= TECH_C[lv]; n.navLv = lv + 1; }
+  const my = shipsOf(n.id);
+  let foe = 0, fd = 1e9;
+  for (let k = 1; k < S.NN; k++) { const M = S.nat[k]; if (!M || !M.alive || friendly(n.id, k) || M.cap < 0) continue; const d = Math.hypot(M.lx - n.lx, M.ly - n.ly) * (1 + rel(n.id, k) / 120) * (M.isP ? .85 : 1); if (d < fd) { fd = d; foe = k; } }
+  const want = Math.round(shipCap(n) * (.4 + Pp.atk * .8) * D.ai);
+  if (my.length < want && S.time > 50 && n.gold > shipCost(n) * 1.25 + 600 && rnd() < .55) {
+    const ports = S.bld.filter(b => b.owner === n.id && b.type === 'port'); const b = ports[ri(ports.length)];
+    const F = S.nat[foe]; let tx = b.x, ty = b.y;
+    if (F) { const dx = F.lx - b.x, dy = F.ly - b.y, L = Math.hypot(dx, dy) || 1; tx += dx / L * 7; ty += dy / L * 7; }
+    buildShip(n.id, tx, ty);
+  }
+  // ofensywa: część floty blokuje port wroga
+  if (foe && my.length >= 2 && rnd() < .12 * (Pp.atk + .3) && (rel(n.id, foe) < -15 || n.navHit && S.time - (n.navHit[foe] ?? -1e9) < 60)) {
+    const ps = S.bld.filter(b => b.owner === foe && b.type === 'port');
+    const T = ps.length ? ps[ri(ps.length)] : null, F = S.nat[foe];
+    const tx = T ? T.x : F.lx, ty = T ? T.y : F.ly;
+    for (const q of my.filter((q, k) => k % 2 === 0)) shipGo(q, tx + (rnd() - .5) * 6, ty + (rnd() - .5) * 6);
+  }
+}
+
 /* ---------------- broń rakietowa ---------------- */
 function nearestSilo(a, tx, ty) {
   let best = null, bd = 1e18;
@@ -702,6 +903,9 @@ function nearestSilo(a, tx, ty) {
 function launchWeapon(a, type, tx, ty) {
   const A = S.nat[a], w = WPN[type];
   if ((type === 'nuke' || type === 'hbomb') && S.wc.ban > S.time) return `Rada Świata zakazała broni atomowej: jeszcze ${Math.ceil(S.wc.ban - S.time)} s`;
+  if (w && (w.isl && !G.isles || w.noIsl && G.isles)) return 'Ta broń nie działa w tym trybie gry';
+  if (type === 'ship') return buildShip(a, tx, ty);
+  if (type === 'fleet') return moveFleet(a, tx, ty);
   if (type === 'emb') { const ti = (ty | 0) * G.W + (tx | 0); return openEmbassy(a, S.owner[ti] || nationNear(tx, ty, 3)); }
   if (type === 'prop') { const ti = (ty | 0) * G.W + (tx | 0); return propaganda(a, S.owner[ti] || nationNear(tx, ty, 3), tx, ty); }
   if (type !== 'omega' && truceErr()) { const o0 = S.owner[(ty | 0) * G.W + (tx | 0)]; if (o0 > 0 && o0 !== a && !ownVassal(a, o0)) return truceErr(); }
@@ -773,7 +977,8 @@ const EMB_MAX = 8, EMB_REL = 70;
 const hasEmb = (a, t) => !!S.emb && S.emb.some(e => e.a === a && e.t === t);
 const embsOf = a => (S.emb || []).filter(e => e.a === a);
 const embCost = a => Math.round(WPN.emb.c * Math.pow(1.35, embsOf(a).length) / 100) * 100;
-const wpnCost = t => (t === 'emb' ? embCost(S.pid) : WPN[t].c);
+const wpnOk = v => (!v.isl || !!(G && G.isles)) && (!v.noIsl || !(G && G.isles));
+const wpnCost = t => (t === 'emb' ? embCost(S.pid) : t === 'ship' ? shipCost(P()) : t === 'fleet' ? 0 : WPN[t].c);
 function embErr(a, o) {
   const A = S.nat[a];
   if (!o || o === a || !S.nat[o] || !S.nat[o].alive) return 'Wskaż obce państwo';
@@ -1584,6 +1789,7 @@ function detonate(m) {
     const b = S.bAt.get(i);
     if (b && (nuclear || (d <= 2.6 && b.type !== 'airport'))) { if (m.sv && b.owner === m.sv.o) m.sv.bld++; destroyB(b); }
   }
+  for (const q of S.ships) { const d = Math.hypot(q.x - cx, q.y - cy); if (d <= R + 1 && q.a !== m.a) { q.hp -= nuclear ? 1e4 : 75; if (q.hp <= 0) q.killed = m.a; } }
   let main = 0, mh = 0;
   for (const [o, c] of hit) {
     const n = S.nat[o]; if (c > mh && o !== m.a) { mh = c; main = o; }
@@ -1932,7 +2138,7 @@ function economy(dt) {
     else g = -(n.troops - n.maxT) * .03;
     if (g > 0 && blackout(n)) g *= .6;
     n.growth = g; n.troops = Math.max(0, n.troops + g * dt);
-    const inc = (3 + n.cells * .04 + c.factory * 8 + c.city * 3 + c.port * 5 + (n.resO || 0) * 12) * (1 + .2 * tl(n, 'econ')) * n.smul * dm * (n.isP ? 1 : Math.max(.7, 1 - .03 * n.sancOut)) * (S.wc.boom > S.time ? 1.4 : 1) * (S.wc.emb === k && S.wc.embT > S.time ? .5 : 1) * (n.isP ? (c.plant ? 1.15 : 1) : n.pwOn ? (n.pwOff ? .5 : 1.2) : 1) * (blackout(n) ? .5 : 1) * (1 + WON_B * (n.wonN || 0));
+    const inc = (3 + n.cells * .04 + c.factory * 8 + c.city * 3 + (c.port - (n.blk || 0)) * 5 + (n.resO || 0) * 12) * (1 + .2 * tl(n, 'econ')) * n.smul * dm * (n.isP ? 1 : Math.max(.7, 1 - .03 * n.sancOut)) * (S.wc.boom > S.time ? 1.4 : 1) * (S.wc.emb === k && S.wc.embT > S.time ? .5 : 1) * (n.isP ? (c.plant ? 1.15 : 1) : n.pwOn ? (n.pwOff ? .5 : 1.2) : 1) * (blackout(n) ? .5 : 1) * (1 + WON_B * (n.wonN || 0));
     n.trib = n.vas ? inc * TRIB : 0; if (n.vas) tb[n.vas] += n.trib;
     n.income = inc - n.trib; n.gold += n.income * dt;
   }
@@ -2081,6 +2287,7 @@ function flushSpyNews() {
   N.gold = N.oil = N.bld = N.caught = N.back = 0; N.where.clear();
 }
 function second() {
+  if (G.isles) for (let k = 1; k < S.NN; k++) { const n = S.nat[k]; if (n && n.alive) { const was = n.blk || 0; n.blk = S.bld.filter(b => b.owner === k && b.type === 'port' && portBlocked(b)).length; if (n.blk > was && HUM(k)) onP(k, () => log(`Wroga flota blokuje twój port. Port nie zarabia, a desant z niego nie wypłynie`, 'bad', 'warship', null, 8)); } }
   resCount();
   if (S.phase === 'play' && S.nextEv && S.time > S.nextEv) { S.nextEv = S.time + 110 + rnd() * 70; worldEvent(); }
   if (S.phase === 'play' && S.time % 3 < 1) forHum(() => { flushSancNews(); flushJoinNews(); });
@@ -2269,9 +2476,10 @@ function botThink(n) {
     const lead = M.cells / S.land > .25 && !soft ? .6 : 1, need = M.isP ? D.pf : 1.05;
     if ((force > M.troops * need * lead && tr > Pp.res) || (!soft && tr > .93 && force > M.troops * .5)) { startAttack(n.id, best, force); return; }
   }
-  if (tr > .7 && n.boats < 1 && S.time > 40 && S.coast[n.id] > 0 && rnd() < .35) botNaval(n);
+  if (tr > .7 && n.boats < 1 && S.time > 40 && S.coast[n.id] > 0 && rnd() < (G.isles ? .55 : .35)) botNaval(n);
 }
 function botNaval(n) {
+  if (G.isles && !n.cnt.port) return;
   let best = -1, bs = -1e9;
   const cx = n.dx ?? n.lx, cy = n.dy ?? n.ly;
   for (let t = 0, tries = n.cells > S.land * .3 ? 400 : 60; t < tries; t++) {
@@ -2302,6 +2510,7 @@ function botBuild(n, Pp, auto = false) {
   if (c.city < 1 + Math.floor(n.cells / 420)) want.push('city');
   if (c.factory < c.city + (n.pers === 'trade' ? 1 : 0)) want.push('factory');
   if (S.coast[n.id] > 0 && c.port < Math.min(3, 1 + Math.floor(n.cells / 1800))) want.push('port');
+  if (G.isles && S.coast[n.id] > 0 && c.port < 1 + (n.cells > 900 ? 1 : 0)) want.unshift('port');
   let enemySilo = false; for (const b of S.bld) if (b.type === 'silo' && b.owner && b.owner !== n.id && !isAllied(n.id, b.owner)) { enemySilo = true; break; }
   if (!auto && S.time > 100 && c.silo < 1 + (n.pers === 'hawk' && n.cells > 1500 ? 1 : 0) && (Pp.nuke > .3 || S.tension > 25 || n.cells > S.land * .06)) want.push('silo');
   if (auto && S.coast[n.id] > 0 && c.port < 1) want.push('port');
@@ -2434,7 +2643,10 @@ function newGame() {
   $('menu').hidden = true; $('spawnHint').hidden = false;
   fitCam();
 }
+function isleTaken(m) { for (let k = 1; k < S.NN; k++) { const n = S.nat[k]; if (n && n.cap >= 0 && G.mass[n.cap] === m) return true; } return false; }
+function islSpawn() { const fr = shuffle(G.isles.filter(q => !isleTaken(q.m) && !S.owner[q.i])); return fr.length ? fr[0].i : -1; }
 function findSpawn(md) {
+  if (G.isles) { const j = islSpawn(); if (j >= 0) return j; }
   for (let t = 0; t < 3000; t++) {
     const i = G.landIdx[ri(G.landIdx.length)], tt = G.terr[i];
     if (tt === T_MOUNT || tt === T_SNOW || S.owner[i]) continue;
@@ -2457,7 +2669,8 @@ function claimStart(n, i) {
 function trySpawn(i) {
   if (i < 0 || G.terr[i] < 2) { hint('Stolica musi stać na lądzie', true); return; }
   if (S.owner[i]) { hint('To miejsce jest już zajęte', true); return; }
-  if (!spawnClear(i, Math.max(6, S.minD * .45))) { hint('Za blisko innego państwa', true); return; }
+  if (G.isles && isleTaken(G.mass[i])) { hint('Ta wyspa ma już właściciela. Wybierz wolną wyspę', true); return; }
+  if (!G.isles && !spawnClear(i, Math.max(6, S.minD * .45))) { hint('Za blisko innego państwa', true); return; }
   if (MP.on) { const e = mpSpawn(i); if (e) hint(e, true); return; }
   claimStart(P(), i);
   recount(); passes();
@@ -2508,6 +2721,7 @@ function fogCompute() {
   };
   const now = performance.now();
   for (const b of S.boats) if (mine[b.a]) { const [x, y] = boatPos(b, b.pos); circ(x, y, 5); }
+  for (const q of S.ships) if (mine[q.a]) circ(q.x, q.y, (q.R || shipR(q.a)) + 3);
   for (const m of S.missiles) if (mine[m.a]) fogRev.set(Math.round(m.tx) + ',' + Math.round(m.ty), { x: m.tx, y: m.ty, r: m.type === 'para' ? 8 : 4, t: now + (m.type === 'para' ? 20000 : 6000) });
   for (const q of S.planes) if (mine[q.a]) fogRev.set(Math.round(q.tx) + ',' + Math.round(q.ty), { x: q.tx, y: q.ty, r: 3, t: now + 5000 });
   for (const [k, q] of fogRev) { if (q.t < now) fogRev.delete(k); else circ(q.x, q.y, q.r); }
@@ -2606,7 +2820,7 @@ function draw(rt, dt) {
   if (S.won.length || S.wonPre) drawWonders(sx, sy, z, rt);
   drawBuildings(sx, sy, z);
   drawLabels(sx, sy, z, dt);
-  drawBoats(sx, sy, z);
+  drawBoats(sx, sy, z); if (S.ships.length) drawShips(sx, sy, z);
   drawMissiles(sx, sy, z, rt);
   if (S.pw.cust.length) drawGrid(sx, sy, z, rt);
   if (S.planes.length) drawPlanes(sx, sy, z, rt);
@@ -2695,6 +2909,37 @@ function boatPos(b, p) {
   const L = b.path.length - 1, q = clamp(p, 0, L), i0 = Math.floor(q), i1 = Math.min(L, i0 + 1), f = q - i0, W = G.W;
   const x0 = b.path[i0] % W, y0 = (b.path[i0] / W) | 0, x1 = b.path[i1] % W, y1 = (b.path[i1] / W) | 0;
   return [x0 + (x1 - x0) * f + .5, y0 + (y1 - y0) * f + .5];
+}
+function drawShips(sx, sy, z) {
+  const rt = performance.now() / 1000, showR = S.mode && S.mode.k === 'w' && (S.mode.t === 'fleet' || S.mode.t === 'ship');
+  for (const q of S.ships) {
+    const x = sx(q.x), y = sy(q.y); if (!vis(x, y, 60)) continue;
+    const mine = q.a === S.pid, n = S.nat[q.a]; if (!n) continue;
+    if (!mine && !isAllied(S.pid, q.a) && !fogSeeXY(q.x, q.y)) continue;
+    const R = (q.R || shipR(q.a)) * z, sel = S.shipSel === q.id;
+    if (mine && (sel || showR || q.st === 'hold' && z > 3)) {
+      ctx.save(); ctx.setLineDash([5, 6]); ctx.lineDashOffset = -rt * 8; ctx.strokeStyle = sel ? 'rgba(255,214,120,.8)' : 'rgba(220,235,255,.28)'; ctx.lineWidth = sel ? 1.6 : 1;
+      ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.stroke(); ctx.restore();
+    }
+    if (q.fx && Math.sin(rt * 30 + q.id) > -.2) {
+      const fx = sx(q.fx[0]), fy = sy(q.fx[1]);
+      ctx.strokeStyle = 'rgba(255,220,140,.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(fx + (Math.random() - .5) * 6, fy + (Math.random() - .5) * 6); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,190,90,.9)'; ctx.beginPath(); ctx.arc(fx, fy, 2.2 + Math.random() * 2, 0, TAU); ctx.fill();
+    }
+    const L = clamp(z * 2.2, 8, 20);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(q.h || 0);
+    ctx.beginPath(); ctx.moveTo(L * 1.1, 0); ctx.lineTo(L * .45, -L * .36); ctx.lineTo(-L * .9, -L * .32); ctx.lineTo(-L * .9, L * .32); ctx.lineTo(L * .45, L * .36); ctx.closePath();
+    ctx.fillStyle = '#4b5662'; ctx.fill(); ctx.lineWidth = sel ? 2.2 : 1.4; ctx.strokeStyle = sel ? '#ffd678' : '#081016'; ctx.stroke();
+    ctx.fillStyle = n.col; ctx.fillRect(-L * .7, -L * .17, L * 1.05, L * .34);
+    ctx.fillStyle = '#2a323b'; ctx.beginPath(); ctx.arc(L * .15, 0, L * .2, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#2a323b'; ctx.lineWidth = Math.max(1.5, L * .1); ctx.beginPath(); ctx.moveTo(L * .15, 0); ctx.lineTo(L * .8, 0); ctx.stroke();
+    ctx.restore();
+    if (q.hp < q.mhp) {
+      const w = L * 1.8, f = clamp(q.hp / q.mhp, 0, 1);
+      ctx.fillStyle = 'rgba(6,10,14,.8)'; ctx.fillRect(x - w / 2 - 1, y - L - 7, w + 2, 5);
+      ctx.fillStyle = f > .5 ? '#6fcf6a' : f > .25 ? '#e0b04a' : '#e0564a'; ctx.fillRect(x - w / 2, y - L - 6, w * f, 3);
+    }
+  }
 }
 function drawBoats(sx, sy, z) {
   for (const b of S.boats) {
@@ -2955,7 +3200,7 @@ function renderTech() {
   const P0 = P(), box = $('techL'); if (!box || !P0) return;
   const sig = JSON.stringify(S.tech) + '|' + Math.floor(P0.gold / 250);
   if (box.dataset.sig === sig) return; box.dataset.sig = sig;
-  box.innerHTML = Object.entries(TECH).map(([k, t]) => {
+  box.innerHTML = Object.entries(TECH).filter(([k, t]) => !t.isl || G.isles).map(([k, t]) => {
     const l = S.tech[k], c = TECH_C[l], max = l >= 3;
     return `<div class="tr">${svgI(t.ic)}<div class="tx"><b>${t.n}</b><span class="dots">${[0, 1, 2].map(j => `<i class="${j < l ? 'on' : ''}"></i>`).join('')}</span><small>${max ? 'Poziom maksymalny: ' + t.lv[2] : 'Następny: ' + t.lv[l]}</small></div><button class="btn2" data-t="${k}" ${max || P0.gold < c ? 'disabled' : ''}>${max ? 'MAX' : fmt(c)}</button></div>`;
   }).join('');
@@ -2964,7 +3209,7 @@ function toggleAuto() { if (!P().alive) return; S.auto = !S.auto; hint(S.auto ? 
 function doMobilize() { const r = mobilize(P()); if (r) hint(r, true); else sfx('build'); }
 function setHerbP(h) { P().herb = fixHerb(h); dipSig = ''; }
 function buyTech(k) {
-  if (!TECH[k]) return;
+  if (!TECH[k] || (TECH[k].isl && !G.isles)) return;
   const p = P(), l = S.tech[k]; if (!p.alive || l >= 3) return;
   const c = TECH_C[l]; if (p.gold < c) { hint(`Brakuje ${fmt(c - p.gold)} złota`, true); return; }
   p.gold -= c; S.tech[k]++; sfx('build'); hint(`${TECH[k].n}: poziom ${S.tech[k]}`); syncTools();
@@ -2978,7 +3223,7 @@ function hint(text, err = false, ms = 2600) {
 }
 function buildTools() {
   const b = Object.entries(BLD).map(([k, v]) => `<button class="tb" data-b="${k}" title="${v.n}: ${v.d}">${svgI(v.ic)}<b class="nm">${v.n}</b><small>0</small><kbd>${v.k}</kbd></button>`).join('');
-  const w = Object.entries(WPN).filter(([k, v]) => !v.secret || (S && S.cheat)).map(([k, v]) => `<button class="tb w" data-w="${k}" title="${v.n}: ${v.d}">${svgI(v.ic)}<b class="nm">${v.n}</b><small>${v.secret ? 'gratis' : fmt(v.c)}</small><kbd>${v.k}</kbd></button>`).join('');
+  const w = Object.entries(WPN).filter(([k, v]) => (!v.secret || (S && S.cheat)) && wpnOk(v)).map(([k, v]) => `<button class="tb w" data-w="${k}" title="${v.n}: ${v.d}">${svgI(v.ic)}<b class="nm">${v.n}</b><small>${v.secret ? 'gratis' : fmt(v.c)}</small><kbd>${v.k}</kbd></button>`).join('');
   $('tools').innerHTML = `<div class="grp">${b}</div><div class="grp">${w}</div><div class="grp"><button class="tb" id="tMob" title="Mobilizacja: zamień połowę złota na wojsko (1 złoto = 1,6 żołnierza)">${svgI('mobil')}<b class="nm">Mobilizacja</b><small>50%</small><kbd>M</kbd></button><button class="tb" id="tTech" title="Technologie: ulepszenia armii, gospodarki, obrony i logistyki">${svgI('tech')}<b class="nm">Technologie</b><small>0/12</small><kbd>T</kbd></button><button class="tb" id="tAuto" title="Auto-budowa: złoto samo idzie na miasta, fabryki, porty i bunkry">${svgI('auto')}<b class="nm">Auto-budowa</b><small>wył.</small><kbd>N</kbd></button></div>`;
   $('tools').querySelectorAll('[data-b]').forEach(e => e.onclick = () => setMode('b', e.dataset.b));
   $('tools').querySelectorAll('[data-w]').forEach(e => e.onclick = () => setMode('w', e.dataset.w));
@@ -2999,6 +3244,8 @@ function setMode(k, t) {
     else if (t === 'emb') hint(`Ambasada (${fmt(embCost(S.pid))} złota): wskaż obce państwo. Poprawia relacje, podnosi poparcie dla ciebie i wzmacnia tam propagandę. Masz ${embsOf(S.pid).length}/${EMB_MAX}.`, false, 6000);
     else if (t === 'prop') hint(`Propaganda (${fmt(WPN.prop.c)} złota): wskaż sąsiednie państwo, najlepiej blisko jego miasta przy twojej granicy. Przy 100% poparcia te ziemie przejdą do ciebie. Niskie morale celu przyspiesza sprawę.`, false, 6000);
     else if (t === 'omega') hint('Omega: wskaż państwo, które ma zniknąć z mapy.', false, 4500);
+    else if (t === 'ship') hint(P().cnt.port ? `Okręt wojenny (${fmt(shipCost(P()))} złota): wskaż morze. Okręt wypłynie z najbliższego portu i będzie tam patrolować. Masz ${shipsOf(S.pid).length}/${shipCap(P())}.` : 'Okręt: najpierw zbuduj port (klawisz 4).', !P().cnt.port, 6000);
+    else if (t === 'fleet') hint(shipsOf(S.pid).length ? `Flota: wskaż morze, a wszystkie twoje okręty (${shipsOf(S.pid).length}) tam popłyną. Jeden okręt wysyłasz, klikając go, a potem morze.` : 'Nie masz jeszcze okrętów (klawisz J).', !shipsOf(S.pid).length, 6000);
     else hint(P().cnt.silo ? `${WPN[t].n} (${fmt(WPN[t].c)} złota): wskaż cel. ${WPN[t].d}.` : `${WPN[t].n}: najpierw zbuduj silos rakietowy (klawisz 5).`, !P().cnt.silo, 4500);
   }
   syncTools();
@@ -3009,8 +3256,10 @@ function syncTools() {
   $('bDrag').hidden = !p.cnt.silo;
   $('tools').querySelectorAll('[data-b]').forEach(e => { const t = e.dataset.b, c = bcost(p, t); e.querySelector('small').textContent = fmt(c); e.classList.toggle('no', p.gold < c); e.classList.toggle('on', !!m && m.k === 'b' && m.t === t); });
   { const e = $('tools').querySelector('[data-w="emb"] small'); if (e) e.textContent = fmt(embCost(S.pid)); }
-  $('tools').querySelectorAll('[data-w]').forEach(e => { const t = e.dataset.w; e.classList.toggle('no', t !== 'omega' && (p.gold < wpnCost(t) || (t === 'raid' ? !p.cnt.airport : !WPN[t].free && !p.cnt.silo))); e.classList.toggle('on', !!m && m.k === 'w' && m.t === t); });
-  const tt = $('tTech'), tsum = Object.values(S.tech || {}).reduce((x, y) => x + y, 0); tt.querySelector('small').textContent = tsum + '/12';
+  { const e = $('tools').querySelector('[data-w="ship"] small'); if (e) e.textContent = fmt(shipCost(p)); }
+  { const e = $('tools').querySelector('[data-w="fleet"] small'); if (e) e.textContent = shipsOf(S.pid).length + '/' + shipCap(p); }
+  $('tools').querySelectorAll('[data-w]').forEach(e => { const t = e.dataset.w; e.classList.toggle('no', t !== 'omega' && (p.gold < wpnCost(t) || (t === 'raid' ? !p.cnt.airport : t === 'ship' ? !p.cnt.port || shipsOf(S.pid).length >= shipCap(p) : t === 'fleet' ? !shipsOf(S.pid).length : !WPN[t].free && !p.cnt.silo))); e.classList.toggle('on', !!m && m.k === 'w' && m.t === t); });
+  const tt = $('tTech'), tsum = Object.values(S.tech || {}).reduce((x, y) => x + y, 0); tt.querySelector('small').textContent = tsum + '/' + (G.isles ? 15 : 12);
   tt.classList.toggle('on', !$('techP').hidden);
   if (!$('techP').hidden) renderTech();
   const au = $('tAuto'); au.classList.toggle('on', !!S.auto); au.querySelector('small').textContent = S.auto ? 'wł.' : 'wył.';
@@ -3231,6 +3480,13 @@ function clickMap(sx, sy) {
     if (e) { hint(e, true); return; }
     if (!keyShift) { S.mode = null; hintOff(); } syncTools(); return;
   }
+  if (!m && G.isles) {
+    const [mx, my] = toMap(sx, sy), r = Math.max(1.6, 14 / cam.z);
+    const q = shipsOf(S.pid).sort((u, v) => Math.hypot(u.x - mx, u.y - my) - Math.hypot(v.x - mx, v.y - my))[0];
+    if (q && Math.hypot(q.x - mx, q.y - my) <= r) { S.shipSel = q.id; sfx('click'); hint('Okręt wybrany: kliknij morze, aby go tam wysłać. Esc anuluje', false, 5000); return; }
+    if (S.shipSel && i >= 0 && G.terr[i] < 2) { const e = orderShip(S.shipSel, mx, my); if (e) hint(e, true); else { sfx('click'); hintOff(); } S.shipSel = 0; return; }
+    if (S.shipSel) S.shipSel = 0;
+  }
   if (m && m.k === 'o') {
     const [mx, my] = toMap(sx, sy), t = nationNear(mx, my, 2), n = S.nat[m.t];
     if (!n.alive || !isAllied(S.pid, m.t)) { S.mode = null; hintOff(); return; }
@@ -3359,7 +3615,8 @@ function updateHover() {
   if (S.phase === 'spawn' && hoverCell >= 0 && G.terr[hoverCell] >= 2 && !ptrs.size) {
     const sz = G.msz[G.mass[hoverCell]] / G.land, t = G.terr[hoverCell];
     const kind = sz > .25 ? 'Kontynent' : sz > .06 ? 'Duża wyspa' : 'Mała wyspa';
-    tip.innerHTML = `<b>${kind}: ${(sz * 100).toFixed(1).replace('.', ',')}% lądu</b><span class="m">${TNAME[t]}${S.owner[hoverCell] ? ' · zajęte' : ''}</span>`;
+    if (G.isles) { const tk = isleTaken(G.mass[hoverCell]); tip.innerHTML = `<b>Wyspa: ${(sz * 100).toFixed(1).replace('.', ',')}% lądu</b><span class="m">${tk ? 'Zajęta, wybierz inną' : 'Wolna, możesz tu postawić stolicę'}</span>`; }
+    else tip.innerHTML = `<b>${kind}: ${(sz * 100).toFixed(1).replace('.', ',')}% lądu</b><span class="m">${TNAME[t]}${S.owner[hoverCell] ? ' · zajęte' : ''}</span>`;
     tip.hidden = false; tip.style.left = Math.min(VW - tip.offsetWidth - 8, mouseX + 16) + 'px'; tip.style.top = Math.min(VH - tip.offsetHeight - 8, mouseY + 18) + 'px';
     return;
   }
@@ -3409,11 +3666,12 @@ addEventListener('keydown', e => {
   if (k === 'enter' && MP.on && S.phase !== 'menu') { e.preventDefault(); openChat(); return; }
   if (/^[0-9]$/.test(k) && !MP.on) { codeBuf = (codeBuf + k).slice(-8); if (codeBuf.endsWith(CODE) && S.phase === 'play') { e.preventDefault(); unlockCheat(); return; } }
   if (k === 'escape' && !$('herbEd').hidden) { closeHerb(); return; }
+  if (k === 'escape' && S && S.shipSel) { S.shipSel = 0; hintOff(); return; }
   if (k === 'escape') { if (aim) { for (const q of ptrs.values()) if (q.aim) q.aim = 'x'; aimEnd(); return; } if (!$('help').hidden) { $('help').hidden = true; return; } if (!$('techP').hidden) { $('techP').hidden = true; syncTools(); return; } if (S.mode) { S.mode = null; hintOff(); syncTools(); } else closeDip(); return; }
   if (S.phase !== 'play') return;
   if (k === ' ') { e.preventDefault(); if (!MP.on) togglePause(); return; }
   const bk = Object.keys(BLD).find(t => BLD[t].k === k); if (bk) { setMode('b', bk); return; }
-  const wk = Object.keys(WPN).find(t => WPN[t].k.toLowerCase() === k && (!WPN[t].secret || S.cheat)); if (wk) { setMode('w', wk); return; }
+  const wk = Object.keys(WPN).find(t => WPN[t].k.toLowerCase() === k && (!WPN[t].secret || S.cheat) && wpnOk(WPN[t])); if (wk) { setMode('w', wk); return; }
   if (k === 'm') { $('tMob').click(); return; }
   if (k === 'n') { $('tAuto').click(); return; }
   if (k === 't') { $('tTech').click(); return; }
@@ -3441,8 +3699,10 @@ function menuUI() {
     $(id).innerHTML = Object.entries(obj).map(([k, v]) => `<button type="button" data-k="${k}" class="${CFG[key] === k ? 'on' : ''}">${v.n}</button>`).join('');
     $(id).querySelectorAll('button').forEach(b => b.onclick = () => { CFG[key] = b.dataset.k; saveCfg(); menuUI(); if (regen) preview(); });
   };
+  seg('fGm', GMS, 'gm', true); seg('fGmMp', GMS, 'mpGm');
+  $('fMapF').hidden = CFG.gm === 'isl';
   seg('fFog', FOGS, 'fog'); seg('fFogMp', FOGS, 'mpFog');
-  seg('fDiff', DIFFS, 'diff'); seg('fMap', MAPT, 'map', true); seg('fSize', SIZES, 'size', true);
+  seg('fDiff', DIFFS, 'diff'); seg('fMap', Object.fromEntries(Object.entries(MAPT).filter(([k, v]) => !v.hide)), 'map', true); seg('fSize', SIZES, 'size', true);
   $('fBots').value = CFG.bots; $('fBotsV').textContent = CFG.bots; $('fSeed').value = CFG.seed;
 }
 function preview() { clearTimeout(previewT); previewT = setTimeout(() => { setupMap(); blankState(); fitCam(); S.dirty = true; }, 30); }
@@ -3526,7 +3786,7 @@ function serialize() {
     v: 1, cfg: CFG, time: S.time, tension: S.tension, rl, rad,
     nat: S.nat.slice(1).map(n => ({ id: n.id, name: n.name, col: n.col, isP: n.isP, pers: n.pers, gov: n.gov, alive: n.alive, troops: Math.round(n.troops + (back[n.id] || 0)), gold: Math.round(n.gold), cap: n.cap, nukes: n.nukes, lastNuke: n.lastNuke, peak: n.peak, vas: n.vas, loy: Math.round(n.loy), vasT: n.vasT || 0, ord: n.ord, herb: n.herb, blackT: n.blackT || 0, pwT: n.pwT || 0 })),
     bld: S.bld.map(b => [b.type, b.owner, b.i]), res: (S.res || []).map(r => [r.type, r.i]), nextEv: S.nextEv || 0,
-    rel: Array.from(S.rel, x => Math.round(x)), base: Array.from(S.base, x => Math.round(x)), ally: Array.from(S.ally), sanc: Array.from(S.sanc), st: S.st, cheat: !!S.cheat, auto: !!S.auto, tech: S.tech, spies: S.spies || [], wc: S.wc, pw: { cust: S.pw.cust, cd: S.pw.cd }, loans: S.bank.loans, won: S.won, emb: S.emb, nextWon: S.nextWon, cam: [cam.x, cam.y, cam.z],
+    rel: Array.from(S.rel, x => Math.round(x)), base: Array.from(S.base, x => Math.round(x)), ally: Array.from(S.ally), sanc: Array.from(S.sanc), st: S.st, cheat: !!S.cheat, auto: !!S.auto, tech: S.tech, spies: S.spies || [], ships: S.ships.map(q => [q.a, r1(q.x), r1(q.y), Math.round(q.hp), Math.round(q.mhp)]), wc: S.wc, pw: { cust: S.pw.cust, cd: S.pw.cd }, loans: S.bank.loans, won: S.won, emb: S.emb, nextWon: S.nextWon, cam: [cam.x, cam.y, cam.z],
   };
 }
 function restore(d) {
@@ -3543,7 +3803,7 @@ function restore(d) {
   for (const [type, owner, ci] of d.bld) { const b = { type, owner, i: ci, x: ci % G.W, y: (ci / G.W) | 0, cd: 0, t: 0 }; S.bld.push(b); S.bAt.set(ci, b); }
   S.adj = new Float32Array(NN * NN); S.coast = new Float32Array(NN);
   S.rel = Float32Array.from(d.rel); S.base = Float32Array.from(d.base); S.ally = Uint8Array.from(d.ally); S.sanc = Uint8Array.from(d.sanc);
-  S.time = d.time; S.tension = d.tension; S.st = d.st; S.cheat = !!d.cheat; S.auto = !!d.auto; S.tech = d.tech || { army: 0, econ: 0, def: 0, log: 0 }; S.spies = d.spies || []; S.emb = d.emb || []; S.wc = Object.assign(newWc(), d.wc || { next: d.time + 60 }); S.pw = { cust: (d.pw && d.pw.cust) || [], cd: d.time + 20, req: null }; for (const id of S.pw.cust) if (S.nat[id]) S.nat[id].pwOn = true; $('pwReq').hidden = true; S.bank = { loans: (d.loans || []).filter(l => S.nat[l.id]), cd: d.time + 30, req: null }; S.won = d.won || []; S.wonPre = null; S.nextWon = d.nextWon ?? Math.max(d.time + 60, WON_T); S.phase = 'play'; buildTools();
+  S.time = d.time; S.tension = d.tension; S.st = d.st; S.cheat = !!d.cheat; S.auto = !!d.auto; S.tech = Object.assign({ army: 0, econ: 0, def: 0, log: 0, nav: 0 }, d.tech || {}); S.spies = d.spies || []; S.emb = d.emb || []; S.ships = (d.ships || []).map(([a, x, y, hp, mhp]) => ({ id: ++S.shipId, a, x, y, hp, mhp, h: 0, st: 'hold', path: null, pos: 0, tx: x, ty: y, fx: null })); S.wc = Object.assign(newWc(), d.wc || { next: d.time + 60 }); S.pw = { cust: (d.pw && d.pw.cust) || [], cd: d.time + 20, req: null }; for (const id of S.pw.cust) if (S.nat[id]) S.nat[id].pwOn = true; $('pwReq').hidden = true; S.bank = { loans: (d.loans || []).filter(l => S.nat[l.id]), cd: d.time + 30, req: null }; S.won = d.won || []; S.wonPre = null; S.nextWon = d.nextWon ?? Math.max(d.time + 60, WON_T); S.phase = 'play'; buildTools();
   recount(); passes(); calcSanctions(); S.dirty = true;
   [cam.x, cam.y, cam.z] = d.cam;
   $('menu').hidden = true; $('hud').hidden = false;
@@ -3577,14 +3837,14 @@ function tick(dt) {
   S.time += dt;
   economy(dt);
   for (let j = S.attacks.length - 1; j >= 0; j--) if (S.attacks[j]) stepAttack(S.attacks[j], j);
-  stepBoats(dt); if (S.salvoQ.length) stepSalvo(); stepMissiles(dt); if (S.planes.length) stepPlanes(dt);
+  stepBoats(dt); stepShips(dt); if (S.salvoQ.length) stepSalvo(); stepMissiles(dt); if (S.planes.length) stepPlanes(dt);
   if (S.bDirty) recount();
   S.t5 += dt; if (S.t5 >= .5) { S.t5 -= .5; passes(); }
   S.t1 += dt; if (S.t1 >= 1) { S.t1 -= 1; second(); }
   const th = DIFFS[CFG.diff].th;
   for (let k = 2; k < S.NN; k++) {
     const n = S.nat[k]; if (!n.alive || n.isP) continue;
-    if (S.time >= n.nextThink) { n.nextThink = S.time + th * (.7 + rnd() * .6); botThink(n); }
+    if (S.time >= n.nextThink) { n.nextThink = S.time + th * (.7 + rnd() * .6); botThink(n); if (G.isles && rnd() < .4) botNavy(n); }
     if (S.time >= n.nextDip) { n.nextDip = S.time + 3 + rnd() * 2; botDip(n); }
   }
 }
@@ -3633,10 +3893,10 @@ if (document.fonts && document.fonts.load) document.fonts.load('600 16px "Barlow
    Gospodarz liczy cały świat (boty, ataki, gospodarkę) i co 0,1 s
    wysyła zmiany. Pozostali gracze tylko rysują i wysyłają rozkazy.
    ========================================================= */
-const PROTO = 4, MP_MAXB = 16, MP_SPAWN = 25;
-const modeStr = () => MP.mode + (MP.fog ? 'f' : '');
-function setModeStr(x) { x = String(x || 'coop'); MP.fog = x.endsWith('f'); MP.mode = MP.fog ? x.slice(0, -1) : x; if (MP.mode !== 'ffa') MP.mode = 'coop'; }
-const modeName = () => (MP.mode === 'coop' ? 'Razem przeciw botom' : 'Każdy na każdego') + (MP.fog ? ' · mgła wojny' : '');
+const PROTO = 5, MP_MAXB = 16, MP_SPAWN = 25;
+const modeStr = () => MP.mode + (MP.isl ? 'i' : '') + (MP.fog ? 'f' : '');
+function setModeStr(x) { x = String(x || 'coop'); MP.fog = x.endsWith('f'); if (MP.fog) x = x.slice(0, -1); MP.isl = x.endsWith('i'); if (MP.isl) x = x.slice(0, -1); MP.mode = x === 'ffa' ? 'ffa' : 'coop'; }
+const modeName = () => (MP.mode === 'coop' ? 'Razem przeciw botom' : 'Każdy na każdego') + (MP.isl ? ' · wyspy' : '') + (MP.fog ? ' · mgła wojny' : '');
 const MPQ = { map: 'cont', size: 'm', bots: 10, diff: 'norm' };
 const N_SKIP = new Set(['rgb', 'bb', 'forts', 'cities', 'cnt', 'lx', 'ly', 'lr', 'dx', 'dy', 'dr', 'nextThink', 'nextDip', 'L', 'B', 'H', 'offerCd', 'pending', 'seaCd', 'pend']);
 const BT = Object.keys(BLD);
@@ -3714,13 +3974,14 @@ const HCMD = {
   wcBuy: j => wcBuy(num(j) | 0),
   chat: t => chat(t),
   meetCall: (k, t) => (P().alive && S.phase === 'play' ? meetCall(String(k), num(t) | 0) : null),
+  orderShip: (id, x, y) => (P().alive && S.phase === 'play' ? orderShip(num(id) | 0, num(x), num(y)) : null),
 };
 { // u klienta te funkcje nie zmieniają świata, tylko wysyłają rozkaz do gospodarza
-  const O = { trySpawn, attackCell, build, launchWeapon, fireSalvo, fireRaid, giveOrder, doMobilize, buyTech, toggleAuto, dipAct, answerPower, answerLoan, retreatId, setHerbP, wcVote, wcBuy, chat, meetCall };
+  const O = { trySpawn, attackCell, build, launchWeapon, fireSalvo, fireRaid, giveOrder, doMobilize, buyTech, toggleAuto, dipAct, answerPower, answerLoan, retreatId, setHerbP, wcVote, wcBuy, chat, orderShip, meetCall };
   const W = n => (...a) => { if (!MP.c) return O[n](...a); mpSend({ t: 'c', n, a }); };
   trySpawn = W('trySpawn'); attackCell = W('attackCell'); build = W('build'); launchWeapon = W('launchWeapon'); fireSalvo = W('fireSalvo'); fireRaid = W('fireRaid');
   giveOrder = W('giveOrder'); doMobilize = W('doMobilize'); buyTech = W('buyTech'); toggleAuto = W('toggleAuto'); dipAct = W('dipAct'); answerPower = W('answerPower');
-  answerLoan = W('answerLoan'); retreatId = W('retreatId'); setHerbP = W('setHerbP'); wcVote = W('wcVote'); wcBuy = W('wcBuy'); chat = W('chat'); meetCall = W('meetCall');
+  answerLoan = W('answerLoan'); retreatId = W('retreatId'); setHerbP = W('setHerbP'); wcVote = W('wcVote'); wcBuy = W('wcBuy'); chat = W('chat'); meetCall = W('meetCall'); orderShip = W('orderShip');
 }
 function mpCmd(nid, m) {
   const f = HCMD[m.n]; if (!f || !S || S.phase === 'menu' || !S.nat[nid] || !S.nat[nid].isP) return;
@@ -3729,7 +3990,7 @@ function mpCmd(nid, m) {
 }
 
 /* ---------- nowa gra wieloosobowa (gospodarz) ---------- */
-function mpPer() { return { pw: { cust: [], cd: 60, req: null }, bank: { loans: [], cd: 50, req: null }, tech: { army: 0, econ: 0, def: 0, log: 0 }, st: { nukes: 0, kills: 0, peak: 0, peakT: 0, built: 0, start: 0 }, spies: [], auto: false, spyNews: mkSpyNews(), sancNews: { on: [], off: [] }, joinNews: new Map() }; }
+function mpPer() { return { pw: { cust: [], cd: 60, req: null }, bank: { loans: [], cd: 50, req: null }, tech: { army: 0, econ: 0, def: 0, log: 0, nav: 0 }, st: { nukes: 0, kills: 0, peak: 0, peakT: 0, built: 0, start: 0 }, spies: [], auto: false, spyNews: mkSpyNews(), sancNews: { on: [], off: [] }, joinNews: new Map() }; }
 function mpNewGame(pl) {
   setupMap(); blankState();
   S.phase = 'spawn';
@@ -3771,7 +4032,8 @@ function mpSpawn(i) { // gracz wybiera stolicę (u gospodarza, w imieniu S.pid)
   const n = P(); if (n.cap >= 0) return 'Stolica jest już wybrana. Czekamy na pozostałych graczy';
   if (!(i >= 0 && i < G.N) || G.terr[i] < 2) return 'Stolica musi stać na lądzie';
   if (S.owner[i]) return 'To miejsce jest już zajęte';
-  if (!spawnClear(i, Math.max(6, S.minD * .45))) return 'Za blisko innego państwa';
+  if (G.isles && isleTaken(G.mass[i])) return 'Ta wyspa ma już właściciela. Wybierz wolną wyspę';
+  if (!G.isles && !spawnClear(i, Math.max(6, S.minD * .45))) return 'Za blisko innego państwa';
   claimStart(n, i); recount(); passes(); sfx('ping');
   hint('Stolica wybrana. Gra ruszy, gdy wszyscy wybiorą miejsce', false, 5000);
   if (humans().every(h => S.nat[h].cap >= 0)) MP.spawnEnd = Math.min(MP.spawnEnd, performance.now() + 1200);
@@ -3855,7 +4117,6 @@ function mpCouncilUI() {
 }
 
 /* ---------- synchronizacja: gospodarz -> klienci ---------- */
-const r1 = v => Math.round(v * 10) / 10;
 function mpFlush() {
   const tk = ++MP.tk, full = MP.force; MP.force = false;
   const u = { tm: Math.round(S.time * 100) / 100, ph: S.phase };
@@ -3892,7 +4153,7 @@ function mpFlush() {
       if (has) { nd[k] = d; any = true; }
     }
     if (any) u.n = nd;
-    const g = { te: r1(S.tension), wc: S.wc, won: S.won, wp: S.wonPre, nw: r1(S.nextWon), ov: S.over, em: S.emb };
+    const g = { te: r1(S.tension), wc: S.wc, won: S.won, wp: S.wonPre, nw: r1(S.nextWon), ov: S.over, em: S.emb, sh: S.ships.map(q => [q.id, q.a, r1(q.x), r1(q.y), Math.round(q.hp), Math.round(q.mhp), q.st === 'hold' ? 1 : 0, r1(q.h), q.fx ? r1(q.fx[0]) : -1, q.fx ? r1(q.fx[1]) : -1, shipR(q.a)]) };
     const gj = JSON.stringify(g); if (full || gj !== MP.gj) { MP.gj = gj; u.g = g; }
   }
   // budynki: przy każdej zmianie i co sekundę (czas odnowienia)
@@ -3967,7 +4228,7 @@ function mpApply(m) {
   if (u.rel) { S.rel = Float32Array.from(u.rel); S.ally = Uint8Array.from(u.al); S.sanc = Uint8Array.from(u.sa); }
   if (u.res) S.res = u.res.map(([type, i]) => ({ type, i, x: i % G.W, y: (i / G.W) | 0 }));
   if (u.rad) { S.rad.fill(0); for (let k = 0; k < u.rad.length; k += 2) S.rad[u.rad[k]] = u.rad[k + 1] / 100; S.radAny = u.rad.length > 0; S.dirty = true; }
-  if (u.g) { const g = u.g; S.tension = g.te; S.wc = g.wc; S.won = g.won || []; S.emb = g.em || []; S.wonPre = g.wp; S.nextWon = g.nw; S.over = g.ov; }
+  if (u.g) { const g = u.g; S.tension = g.te; S.wc = g.wc; S.won = g.won || []; S.emb = g.em || []; S.ships = (g.sh || []).map(z => ({ id: z[0], a: z[1], x: z[2], y: z[3], hp: z[4], mhp: z[5], st: z[6] ? 'hold' : 'move', h: z[7], fx: z[8] >= 0 ? [z[8], z[9]] : null, R: z[10] })); S.wonPre = g.wp; S.nextWon = g.nw; S.over = g.ov; }
   if (u.sl != null) MP.sl = u.sl;
   if (S.fx.length > 400) S.fx.splice(0, S.fx.length - 400);
   if (u.fx) for (const f of u.fx) { S.fx.push(f); if (f.k === 'boom') sfx(f.nuc ? 'boom' : 'hit', f.nuc ? .8 : .35); }
@@ -4074,7 +4335,7 @@ HNet.on.error = e => { if (!MP.on) { lobClose(); mpErr(e); } };
 function lobState(cid) {
   return { t: 'lobby', code: MP.code, mode: modeStr(), quick: MP.quick, cd: MP.lobStart ? Math.max(0, Math.ceil((MP.lobStart - performance.now()) / 1000)) : null, you: cid, w: lobWorld(), pl: MP.lob.map(q => ({ cid: q.cid, name: q.name, col: q.col, herb: q.herb })) };
 }
-function lobWorld() { const c = MP.quick ? MPQ : CFG; return `${MAPT[c.map].n} · świat ${SIZES[c.size].n.toLowerCase()} · ${Math.min(c.bots, MP_MAXB)} botów · ${DIFFS[c.diff].n.toLowerCase()}`; }
+function lobWorld() { const c = MP.quick ? MPQ : CFG; return `${MP.isl ? 'Wyspy' : MAPT[c.map].n} · świat ${SIZES[c.size].n.toLowerCase()} · ${Math.min(c.bots, MP_MAXB)} botów · ${DIFFS[c.diff].n.toLowerCase()}`; }
 function lobBroadcast() { if (!MP.host || MP.on) return; for (const q of MP.lob) if (q.cid !== 'host') HNet.send(q.cid, lobState(q.cid)); lobRender(lobState('host')); }
 function lobHello(pid, m) {
   if (MP.on || MP.lob.length >= 4) { HNet.send(pid, { t: MP.on ? 'closed' : 'full' }); setTimeout(() => HNet.drop(pid), 500); return; }
@@ -4107,7 +4368,7 @@ function mpStart() {
   if (!MP.host || MP.on || MP.lob.length < 2) return;
   HNet.lock(); clearInterval(MP.lobI); MP.lobI = 0;
   const pl = MP.lob.slice(0, 4), c = MP.quick ? MPQ : CFG;
-  MP.saveCfg = CFG; CFG = Object.assign({}, CFG, { map: c.map, size: c.size, diff: c.diff, bots: Math.min(c.bots, MP_MAXB), seed: 10000 + ri(89999) });
+  MP.saveCfg = CFG; CFG = Object.assign({}, CFG, { map: MP.isl ? 'isl' : c.map, size: c.size, diff: c.diff, bots: Math.min(c.bots, MP_MAXB), seed: 10000 + ri(89999) });
   MP.on = MP.h = true; MP.c = false; MP.me = 1; MP.ns = {}; MP.lost.clear(); MP.wcId = 0; MP.tk = 0; MP.uid = 0; MP.dc.length = 0; MP.ev.clear(); MP.cbs.clear();
   mpNewGame(pl);
   MP.peers = new Map(); pl.forEach((q, j) => { if (j) MP.peers.set(q.cid, { nid: j + 1, name: q.name }); });
@@ -4170,7 +4431,7 @@ function mpModeUI() { document.querySelectorAll('#mpMode button').forEach(b => b
 async function mpGo(kind) {
   ac(); sfx('click');
   CFG.name = ($('fName').value || '').trim().slice(0, 22) || 'Nowa Republika'; saveCfg();
-  $('mpErr').hidden = true; MP.quick = kind === 'quick'; MP.mode = CFG.mpMode || 'coop'; MP.fog = CFG.mpFog === 'on'; MP.code = null; MP.host = false; MP.lob = [];
+  $('mpErr').hidden = true; MP.quick = kind === 'quick'; MP.mode = CFG.mpMode || 'coop'; MP.fog = CFG.mpFog === 'on'; MP.isl = CFG.mpGm === 'isl'; MP.code = null; MP.host = false; MP.lob = [];
   let code = '';
   if (kind === 'join') { code = $('mpCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length < 4) { mpErr('none'); return; } }
   lobOpen(kind === 'quick' ? 'Szukamy gry' : kind === 'create' ? 'Tworzymy pokój' : 'Dołączanie');
@@ -4214,5 +4475,5 @@ $('bChat').onclick = () => { if (MP.on) openChat(); };
 mpModeUI();
 
 /* hak testowy (headless) */
-window.__heg = { get MP() { return MP; }, bribeVassal, bribeInfo, fogOn, fogSee, get FOG() { return FOG; }, openEmbassy, hasEmb, embCost, propaganda, moraleOf, meetCall, openMeet, closeMeet, get MT() { return MT; }, setOwner, offerAlly, humans, mpFlush, attackCell, dipAct, chat, wcVote, wcBuy, asP, serialize, restore, ICONS, svgI, get S() { return S; }, get G() { return G; }, get cam() { return cam; }, newGame, trySpawn, tick, startAttack, launchWeapon, build, setMode, clickMap, openHerb, setHerb, detonate, wonArrowAt, answerPower, cutPower, answerLoan, demandLoan, stepBank, spawnWonder, wonderSecond, loanCap, stepPower, pwCap, pwPrice, fireRaid, raidErr, openCouncil, voteCouncil, closeCouncil, wcApply, get WC() { return WC; }, svgHerb, randHerb, botVassal, vassalsOf, fireSalvo, salvoErr, demandSurrender, surrenderInfo, makeVassal, annexVassal, annexErr, giveOrder, isAllied, openDip, serialize, get aim() { return aim; } };
+window.__heg = { get MP() { return MP; }, snapPlace, buildShip, moveFleet, shipsOf, portBlocked, botNavy, get SHIP() { return SHIP; }, bribeVassal, bribeInfo, fogOn, fogSee, get FOG() { return FOG; }, openEmbassy, hasEmb, embCost, propaganda, moraleOf, meetCall, openMeet, closeMeet, get MT() { return MT; }, setOwner, offerAlly, humans, mpFlush, attackCell, dipAct, chat, wcVote, wcBuy, asP, serialize, restore, ICONS, svgI, get S() { return S; }, get G() { return G; }, get cam() { return cam; }, newGame, trySpawn, tick, startAttack, launchWeapon, build, setMode, clickMap, openHerb, setHerb, detonate, wonArrowAt, answerPower, cutPower, answerLoan, demandLoan, stepBank, spawnWonder, wonderSecond, loanCap, stepPower, pwCap, pwPrice, fireRaid, raidErr, openCouncil, voteCouncil, closeCouncil, wcApply, get WC() { return WC; }, svgHerb, randHerb, botVassal, vassalsOf, fireSalvo, salvoErr, demandSurrender, surrenderInfo, makeVassal, annexVassal, annexErr, giveOrder, isAllied, openDip, serialize, get aim() { return aim; } };
 }
