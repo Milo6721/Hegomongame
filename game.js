@@ -261,7 +261,18 @@ function genMap(W, H, type, seed, nIsl = 16) {
     const cw = (W - 12) / cols, ch = (H - 12) / rows, r0 = Math.min(cw, ch) * .4;
     const cells = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r]);
     for (let k = cells.length - 1; k > 0; k--) { const j = Math.floor(rr() * (k + 1)); [cells[k], cells[j]] = [cells[j], cells[k]]; }
-    ISC = cells.slice(0, n).map(([c, r]) => ({ x: 6 + (c + .5) * cw + (rr() - .5) * cw * .3, y: 6 + (r + .5) * ch + (rr() - .5) * ch * .3, r: r0 * (.92 + rr() * .16) }));
+    const part = (x, y, r) => { const a = rr() * Math.PI, e = .7 + rr() * .75; return { x, y, r, c: Math.cos(a), s: Math.sin(a), e }; };
+    ISC = cells.slice(0, n).map(([c, r]) => { // różne wielkości i kształty: półwyspy, zatoki, wydłużone wyspy
+      const x = 6 + (c + .5) * cw + (rr() - .5) * cw * .3, y = 6 + (r + .5) * ch + (rr() - .5) * ch * .3, R = r0 * (.62 + rr() * .5);
+      const cs = [part(x, y, R)], nl = Math.floor(rr() * 3.2);
+      for (let k = 0; k < nl; k++) { const an = rr() * TAU, d = R * (.45 + rr() * .45); cs.push(part(x + Math.cos(an) * d, y + Math.sin(an) * d, R * (.35 + rr() * .35))); }
+      return { x, y, r: R, big: true, cs };
+    });
+    for (let t = 0, want = Math.round(n * .8); t < 400 && ISC.length < n + want; t++) { // małe niczyje wysepki
+      const r = r0 * (.18 + rr() * .2), x = 10 + rr() * (W - 20), y = 10 + rr() * (H - 20);
+      if (ISC.every(g => Math.hypot(g.x - x, g.y - y) > g.r * (g.big ? 1.45 : 1) + r + 14)) ISC.push({ x, y, r, big: false, cs: [part(x, y, r)] });
+    }
+    ISC.R0 = r0;
   }
   const n1 = makeNoise(seed), n2 = makeNoise(seed + 1013), n3 = makeNoise(seed + 2027), n4 = makeNoise(seed + 3041), n5 = makeNoise(seed + 4057), n6 = makeNoise(seed + 5077);
   const e = new Float32Array(N), m = new Float32Array(N), sc = 1 / 280;
@@ -270,11 +281,15 @@ function genMap(W, H, type, seed, nIsl = 16) {
     const wx = fbm(n2, sx * 1.3, sy * 1.3, 3), wy = fbm(n3, sx * 1.3 + 7.3, sy * 1.3 + 2.1, 3);
     let v;
     if (isl) {
-      const qx = x + fbm(n2, sx * 5, sy * 5, 3) * ISC[0].r * .9, qy = y + fbm(n3, sx * 5 + 3.3, sy * 5 + 1.7, 3) * ISC[0].r * .9;
-      let d1 = 1e9, d2 = 1e9, r1c = 1;
-      for (const c of ISC) { const d = Math.hypot(qx - c.x, qy - c.y) / c.r * ISC[0].r; if (d < d1) { d2 = d1; d1 = d; r1c = c.r; } else if (d < d2) d2 = d; }
-      const R0 = ISC[0].r; // kanał między wyspami: min. ~12 pól wody
-      v = Math.min(1 - d1 / r1c * (r1c / R0), (d2 - d1 - 12) / R0) * .42 + fbm(n1, sx * 9, sy * 9, 4) * .07;
+      const R0 = ISC.R0, qx = x + fbm(n2, sx * 5, sy * 5, 3) * R0 * .7, qy = y + fbm(n3, sx * 5 + 3.3, sy * 5 + 1.7, 3) * R0 * .7;
+      let d1 = 1e9, d2 = 1e9;
+      for (const g of ISC) {
+        let gd = 1e9;
+        for (const c of g.cs) { const dx = qx - c.x, dy = qy - c.y, u = dx * c.c + dy * c.s, w = -dx * c.s + dy * c.c, d = Math.hypot(u / c.e, w * c.e) / c.r * R0; if (d < gd) gd = d; }
+        if (gd < d1) { d2 = d1; d1 = gd; } else if (gd < d2) d2 = gd;
+      }
+      // kanał między wyspami: min. ~12 pól wody
+      v = Math.min(1 - d1 / R0, (d2 - d1 - 12) / R0) * .42 + fbm(n1, sx * 9, sy * 9, 4) * .08;
       e[i] = v; m[i] = fbm(n4, sx * 3.4, sy * 3.4, 4) + fbm(n6, sx * 9, sy * 9, 2) * .25;
       continue;
     }
@@ -368,6 +383,7 @@ function genMap(W, H, type, seed, nIsl = 16) {
   if (isl) { // środek każdej wyspy: najbliższe pole bez gór
     isles = []; const seen = new Set();
     for (const c of ISC) {
+      if (!c.big) continue;
       let bi = -1, bd = 1e9;
       for (let y = Math.max(1, Math.floor(c.y - c.r)); y <= Math.min(H - 2, Math.ceil(c.y + c.r)); y++) for (let x = Math.max(1, Math.floor(c.x - c.r)); x <= Math.min(W - 2, Math.ceil(c.x + c.r)); x++) {
         const i = y * W + x; if (!land[i] || terr[i] === T_MOUNT || terr[i] === T_SNOW || msz[mass[i]] < 150) continue;
@@ -808,19 +824,85 @@ function buildShip(a, tx, ty) {
     const st = nearWater(b.x, b.y, 3); if (st < 0) continue;
     const p = seaRoute(st, t); if (!p) continue;
     A.gold -= c; const lv = navLv(A), hp = SHIP.hp * (1 + .35 * lv);
-    S.ships.push({ id: ++S.shipId, a, x: st % G.W + .5, y: ((st / G.W) | 0) + .5, h: 0, path: p, pos: 0, st: 'move', hp, mhp: hp, tx: t % G.W + .5, ty: ((t / G.W) | 0) + .5, fx: null });
+    S.ships.push({ id: ++S.shipId, a, x: st % G.W + .5, y: ((st / G.W) | 0) + .5, h: 0, path: p, pos: 0, st: 'move', hp, mhp: hp, tx: t % G.W + .5, ty: ((t / G.W) | 0) + .5, fx: null, foe: HUM(a) ? landFoeNear(a, t % G.W + .5, ((t / G.W) | 0) + .5, SHIP.R + navLv(A) + 2) : 0, rep: ++fleetNo });
     if (HUM(a)) onP(a, () => sfx('build'));
     return null;
   }
   return 'Z twoich portów nie da się dopłynąć w to miejsce';
 }
-function moveFleet(a, tx, ty, id = 0) {
-  const L = shipsOf(a).filter(q => !id || q.id === id); if (!L.length) return id ? 'Ten okręt już nie istnieje' : 'Nie masz okrętów. Zbuduj okręt (klawisz J)';
-  let ok = 0, err = null;
-  L.forEach((q, k) => { const an = k * 2.4, d = k ? 1.6 + Math.sqrt(k) * 1.4 : 0; const e = shipGo(q, tx + Math.cos(an) * d, ty + Math.sin(an) * d); if (e) err = e; else ok++; });
-  return ok ? null : err;
+function coastFor(ci, a) { // wybrzeże najbliżej wskazanego lądu (także ze środka dużej wyspy)
+  let L = coastalNear(ci, a, 14); if (L >= 0) return L;
+  const W = G.W, x = ci % W, y = (ci / W) | 0, o = S.owner[ci], m = G.mass[ci]; let bd = 1e18;
+  for (const j of G.coastIdx) { if (S.owner[j] === a || (o ? S.owner[j] !== o : G.mass[j] !== m)) continue; const d = (j % W - x) ** 2 + (((j / W) | 0) - y) ** 2; if (d < bd) { bd = d; L = j; } }
+  return L;
 }
-let orderShip = (id, x, y) => moveFleet(S.pid, x, y, id | 0);
+function landFoeNear(a, x, y, R) { // czyje obce wybrzeże jest najbliżej punktu
+  const W = G.W, cnt = new Map();
+  for (let yy = Math.max(0, Math.floor(y - R)); yy <= Math.min(G.H - 1, Math.ceil(y + R)); yy++) for (let xx = Math.max(0, Math.floor(x - R)); xx <= Math.min(W - 1, Math.ceil(x + R)); xx++) {
+    const o = S.owner[yy * W + xx]; if (!o || friendly(a, o) || Math.hypot(xx + .5 - x, yy + .5 - y) > R) continue; cnt.set(o, (cnt.get(o) || 0) + 1);
+  }
+  let best = 0, bc = 0; for (const [o, c] of cnt) if (c > bc) { bc = c; best = o; } return best;
+}
+let fleetNo = 0;
+function fleetOrder(a, tx, ty, ratio = 0, list = null) {
+  const A = S.nat[a], L = list || shipsOf(a); if (!L.length) return 'Nie masz okrętów. Zbuduj okręt (klawisz J)';
+  const W = G.W, ci = clamp(ty | 0, 0, G.H - 1) * W + clamp(tx | 0, 0, W - 1), land = G.terr[ci] >= 2, o = land ? S.owner[ci] : 0;
+  if (land && o === a) return 'To twoja ziemia. Wskaż morze albo obcy ląd';
+  if (land && o && friendly(a, o)) return `${S.nat[o].name} to twój sojusznik`;
+  if (land && o && truceErr()) return truceErr();
+  let px = tx, py = ty, Lc = -1;
+  if (land) { Lc = coastFor(ci, a); if (Lc < 0) return 'W pobliżu nie ma wybrzeża, do którego dopłyną okręty'; px = Lc % W + .5; py = ((Lc / W) | 0) + .5; }
+  const ok = [], no = ++fleetNo;
+  L.forEach((q, k) => {
+    if (q.cargo) { A.troops += q.cargo; q.cargo = 0; q.land = -1; }
+    const an = k * 2.4, d = k ? 1.6 + Math.sqrt(k) * 1.4 : 0;
+    if (!shipGo(q, px + Math.cos(an) * d, py + Math.sin(an) * d)) { ok.push(q); q.rep = no; }
+  });
+  if (!ok.length) return land ? 'Okręty nie dopłyną do tego wybrzeża' : 'Okręty nie dopłyną w to miejsce';
+  const foe = land ? (S.owner[Lc] || o) : landFoeNear(a, px, py, shipR(a) + 2);
+  for (const q of ok) q.foe = foe;
+  if (land) {
+    const tr = A.troops * clamp(+ratio || 0, 0, 100) / 100;
+    if (tr >= 20) { A.troops -= tr; for (const q of ok) { q.cargo = tr / ok.length; q.land = Lc; } }
+    if (foe) { autoSanc(a, foe); if (HUM(a)) onP(a, () => markWar(foe)); if (HUM(foe)) onP(foe, () => log(`Flota ${nm(A)} płynie z desantem w stronę twojego wybrzeża`, 'bad', 'warship', [['Pokaż', '', camAct(px, py)]], 9)); }
+  }
+  return null;
+}
+function moveFleet(a, tx, ty, id = 0) { const L = shipsOf(a).filter(q => !id || q.id === id); if (!L.length) return id ? 'Ten okręt już nie istnieje' : 'Nie masz okrętów. Zbuduj okręt (klawisz J)'; return fleetOrder(a, tx, ty, 0, L); }
+let orderShip = (id, x, y, r) => { const L = shipsOf(S.pid).filter(q => !(id | 0) || q.id === (id | 0)); if (!L.length) return 'Nie masz okrętów. Zbuduj okręt (klawisz J)'; return fleetOrder(S.pid, x, y, r, L); };
+function shipArrive(q) {
+  const A = S.nat[q.a];
+  if (HUM(q.a) && q.rep && A.repDone !== q.rep) {
+    A.repDone = q.rep; const T = S.nat[q.foe];
+    onP(q.a, () => log(q.cargo > 0 ? `Flota dopływa do wybrzeża ${nm(T)} i wysadza desant` : T && T.alive ? `Flota na miejscu: ostrzeliwuje wybrzeże ${nm(T)} i pilnuje morza` : 'Flota na miejscu i patroluje morze', 'good', 'warship', [['Pokaż', '', camAct(q.x, q.y)]], 6));
+  }
+  if (q.cargo > 0 && q.land >= 0) {
+    const tr = q.cargo, L = q.land; q.cargo = 0; q.land = -1;
+    if (S.owner[L] === q.a) { A.troops += tr; if (q.foe && S.nat[q.foe].alive && !friendly(q.a, q.foe)) startAttack(q.a, q.foe, tr); }
+    else landBoat({ a: q.a, troops: tr, L, t: S.owner[L] });
+  }
+}
+function bombard(q, lv) { // ostrzał wybrzeża z okrętu na patrolu
+  const T = S.nat[q.foe]; if (!T || !T.alive || friendly(q.a, q.foe)) { q.foe = 0; return; }
+  if (truceErr()) return;
+  const R = SHIP.R + lv, W = G.W; let cnt = 0, pick = -1; const bl = [];
+  for (let y = Math.max(0, Math.floor(q.y - R)); y <= Math.min(G.H - 1, Math.ceil(q.y + R)); y++) for (let x = Math.max(0, Math.floor(q.x - R)); x <= Math.min(W - 1, Math.ceil(q.x + R)); x++) {
+    const j = y * W + x; if (S.owner[j] !== q.foe || Math.hypot(x + .5 - q.x, y + .5 - q.y) > R) continue;
+    cnt++; if (rnd() * cnt < 1) pick = j;
+    const b = S.bAt.get(j); if (b && b.owner === q.foe && b.type !== 'airport') bl.push(b);
+  }
+  if (!cnt) return;
+  const A = S.nat[q.a], pw = 1 + .35 * lv, kill = Math.min(T.troops, (12 + T.troops * .006) * pw);
+  T.troops -= kill; A.bk = (A.bk || 0) + kill; A.bkT = q.foe; T.bkIn = (T.bkIn || 0) + kill; T.bkBy = q.a;
+  q.bfx = [pick % W + .5, ((pick / W) | 0) + .5]; q.bfxT = S.time + .45;
+  navHit(q.a, q.foe);
+  if (bl.length && rnd() < .06 * pw) {
+    const b = bl[ri(bl.length)], bn = BLD[b.type].n; destroyB(b);
+    S.fx.push({ k: 'boom', x: b.x + .5, y: b.y + .5, R: 2.5, t: 0, dur: 1, nuc: false, puffs: null });
+    onP(q.a, () => log(`Ostrzał z okrętów niszczy budynek ${nm(T)}: ${bn}`, 'good', 'warship', [['Pokaż', '', camAct(b.x, b.y)]], 6));
+    if (HUM(q.foe)) onP(q.foe, () => log(`Okręty ${nm(A)} zniszczyły twój budynek: ${bn}`, 'bad', 'warship', [['Pokaż', '', camAct(b.x, b.y)]], 8));
+  }
+}
 function stepShips(dt) {
   if (!S.ships.length) return;
   for (let j = S.ships.length - 1; j >= 0; j--) {
@@ -833,10 +915,10 @@ function stepShips(dt) {
       const x0 = q.path[i0] % W + .5, y0 = ((q.path[i0] / W) | 0) + .5, x1 = q.path[i1] % W + .5, y1 = ((q.path[i1] / W) | 0) + .5;
       const nx = x0 + (x1 - x0) * f, ny = y0 + (y1 - y0) * f; if (nx !== q.x || ny !== q.y) q.h = Math.atan2(ny - q.y, nx - q.x);
       q.x = nx; q.y = ny;
-      if (q.pos >= L) { q.st = 'hold'; q.path = null; }
+      if (q.pos >= L) { q.st = 'hold'; q.path = null; shipArrive(q); }
     }
     // walka
-    const R = SHIP.R + lv, pw = 1 + .35 * lv; q.fx = null;
+    const R = SHIP.R + lv, pw = 1 + .35 * lv; q.fx = null; q.busy = false;
     let tgt = null, td = 1e9;
     for (const o of S.ships) if (o !== q && o.hp > 0 && shipHostile(q.a, o.a)) { const d = Math.hypot(o.x - q.x, o.y - q.y); if (d <= R && d < td) { td = d; tgt = o; } }
     if (tgt) {
@@ -847,7 +929,7 @@ function stepShips(dt) {
     for (let k = S.boats.length - 1; k >= 0; k--) {
       const b = S.boats[k]; if (!shipHostile(q.a, b.a) && !(b.t && friendly(q.a, b.t) && !friendly(q.a, b.a))) continue;
       const [bx, by] = boatPos(b, b.pos), d = Math.hypot(bx - q.x, by - q.y); if (d > R) continue;
-      b.slow = S.time + .25; b.troops -= dt * (b.troops * .34 * pw + 25); q.fx = [bx, by]; navHit(q.a, b.a);
+      b.slow = S.time + .25; b.troops -= dt * (b.troops * .34 * pw + 25); q.fx = [bx, by]; q.busy = true; navHit(q.a, b.a);
       if (b.troops < 15) {
         S.boats.splice(k, 1); S.nat[b.a].boats--; S.fx.push({ k: 'boom', x: bx, y: by, R: 2.5, t: 0, dur: .9, nuc: false, puffs: null });
         onP(q.a, () => log(`Twój okręt zatapia desant ${nm(S.nat[b.a])}`, 'good', 'warship', [['Pokaż', '', camAct(bx, by)]], 6));
@@ -855,6 +937,7 @@ function stepShips(dt) {
       }
       break;
     }
+    if (!q.busy && q.st === 'hold' && q.foe) { q.bt = (q.bt || 0) + dt; if (q.bt >= 1) { q.bt -= 1; bombard(q, lv); } if (q.bfxT > S.time) q.fx = q.bfx; }
   }
 }
 function navHit(a, b) {
@@ -867,7 +950,7 @@ function navHit(a, b) {
 function shipSunk(q) {
   S.fx.push({ k: 'boom', x: q.x, y: q.y, R: 3, t: 0, dur: 1.1, nuc: false, puffs: null });
   const A = S.nat[q.a], K = S.nat[q.killed];
-  if (HUM(q.a)) onP(q.a, () => log(`${K ? nm(K) + ' zatapia' : 'Stracono'} twój okręt`, 'bad', 'warship', [['Pokaż', '', camAct(q.x, q.y)]], 7));
+  if (HUM(q.a)) onP(q.a, () => log(`${K ? nm(K) + ' zatapia' : 'Stracono'} twój okręt${q.cargo > 0 ? ` razem z ${fmt(q.cargo)} żołnierzy` : ''}`, 'bad', 'warship', [['Pokaż', '', camAct(q.x, q.y)]], 7));
   if (K && HUM(K.id)) onP(K.id, () => log(`Zatopiony okręt ${nm(A)}`, 'good', 'warship', [['Pokaż', '', camAct(q.x, q.y)]], 6));
   if (S.shipSel === q.id) S.shipSel = 0;
 }
@@ -890,7 +973,9 @@ function botNavy(n) { // boty w trybie Wyspy: okręty, ulepszenia, patrole
     const ps = S.bld.filter(b => b.owner === foe && b.type === 'port');
     const T = ps.length ? ps[ri(ps.length)] : null, F = S.nat[foe];
     const tx = T ? T.x : F.lx, ty = T ? T.y : F.ly;
-    for (const q of my.filter((q, k) => k % 2 === 0)) shipGo(q, tx + (rnd() - .5) * 6, ty + (rnd() - .5) * 6);
+    const grp = my.filter((q, k) => k % 2 === 0 && !q.cargo);
+    const tr = n.troops / n.maxT > .6 && n.troops > F.troops * .5 ? Pp.atk * 45 : 0; // czasem z desantem
+    fleetOrder(n.id, tx + .5, ty + .5, tr, grp);
   }
 }
 
@@ -2286,7 +2371,15 @@ function flushSpyNews() {
   if (txt) log(txt, N.caught && !parts.length ? 'bad' : 'good', 'spy', null, 6);
   N.gold = N.oil = N.bld = N.caught = N.back = 0; N.where.clear();
 }
+function bombReports() {
+  for (let k = 1; k < S.NN; k++) {
+    const n = S.nat[k]; if (!n || !HUM(k) || S.time < (n.bkNext || 0)) continue;
+    if (n.bk >= 1 && S.nat[n.bkT]) { const T = S.nat[n.bkT], v = n.bk; onP(k, () => log(`Ostrzał wybrzeża: ${nm(T)} traci ${fmt(v)} żołnierzy`, 'good', 'warship', null, 6)); n.bk = 0; n.bkNext = S.time + 15; }
+    if (n.bkIn >= 1 && S.nat[n.bkBy]) { const B = S.nat[n.bkBy], v = n.bkIn; onP(k, () => log(`Okręty ${nm(B)} ostrzeliwują twoje wybrzeże: tracisz ${fmt(v)} żołnierzy. Wyślij swoją flotę, żeby je przegonić`, 'bad', 'warship', null, 8)); n.bkIn = 0; n.bkNext = S.time + 15; }
+  }
+}
 function second() {
+  if (G.isles) bombReports();
   if (G.isles) for (let k = 1; k < S.NN; k++) { const n = S.nat[k]; if (n && n.alive) { const was = n.blk || 0; n.blk = S.bld.filter(b => b.owner === k && b.type === 'port' && portBlocked(b)).length; if (n.blk > was && HUM(k)) onP(k, () => log(`Wroga flota blokuje twój port. Port nie zarabia, a desant z niego nie wypłynie`, 'bad', 'warship', null, 8)); } }
   resCount();
   if (S.phase === 'play' && S.nextEv && S.time > S.nextEv) { S.nextEv = S.time + 110 + rnd() * 70; worldEvent(); }
@@ -2934,6 +3027,7 @@ function drawShips(sx, sy, z) {
     ctx.fillStyle = '#2a323b'; ctx.beginPath(); ctx.arc(L * .15, 0, L * .2, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#2a323b'; ctx.lineWidth = Math.max(1.5, L * .1); ctx.beginPath(); ctx.moveTo(L * .15, 0); ctx.lineTo(L * .8, 0); ctx.stroke();
     ctx.restore();
+    if (q.cargo > 0) { ctx.font = '600 12px "Barlow Semi Condensed", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,10,14,.75)'; ctx.strokeText(fmt(q.cargo), x, y + L + 13); ctx.fillStyle = '#fff'; ctx.fillText(fmt(q.cargo), x, y + L + 13); }
     if (q.hp < q.mhp) {
       const w = L * 1.8, f = clamp(q.hp / q.mhp, 0, 1);
       ctx.fillStyle = 'rgba(6,10,14,.8)'; ctx.fillRect(x - w / 2 - 1, y - L - 7, w + 2, 5);
@@ -3245,7 +3339,7 @@ function setMode(k, t) {
     else if (t === 'prop') hint(`Propaganda (${fmt(WPN.prop.c)} złota): wskaż sąsiednie państwo, najlepiej blisko jego miasta przy twojej granicy. Przy 100% poparcia te ziemie przejdą do ciebie. Niskie morale celu przyspiesza sprawę.`, false, 6000);
     else if (t === 'omega') hint('Omega: wskaż państwo, które ma zniknąć z mapy.', false, 4500);
     else if (t === 'ship') hint(P().cnt.port ? `Okręt wojenny (${fmt(shipCost(P()))} złota): wskaż morze. Okręt wypłynie z najbliższego portu i będzie tam patrolować. Masz ${shipsOf(S.pid).length}/${shipCap(P())}.` : 'Okręt: najpierw zbuduj port (klawisz 4).', !P().cnt.port, 6000);
-    else if (t === 'fleet') hint(shipsOf(S.pid).length ? `Flota: wskaż morze, a wszystkie twoje okręty (${shipsOf(S.pid).length}) tam popłyną. Jeden okręt wysyłasz, klikając go, a potem morze.` : 'Nie masz jeszcze okrętów (klawisz J).', !shipsOf(S.pid).length, 6000);
+    else if (t === 'fleet') hint(shipsOf(S.pid).length ? `Flota (${shipsOf(S.pid).length} okr.): kliknij WROGI LĄD, a okręty zabiorą ${$('ratio').value}% wojska, popłyną i wysadzą desant. Kliknij MORZE przy wrogiej wyspie, a okręty tam staną, będą ostrzeliwać wybrzeże i zatapiać wrogie statki.` : 'Nie masz jeszcze okrętów (klawisz J).', !shipsOf(S.pid).length, 8000);
     else hint(P().cnt.silo ? `${WPN[t].n} (${fmt(WPN[t].c)} złota): wskaż cel. ${WPN[t].d}.` : `${WPN[t].n}: najpierw zbuduj silos rakietowy (klawisz 5).`, !P().cnt.silo, 4500);
   }
   syncTools();
@@ -3476,6 +3570,7 @@ function clickMap(sx, sy) {
   if (m && m.k === 'w') {
     const [mx, my] = toMap(sx, sy);
     if (mx < 0 || my < 0 || mx >= G.W || my >= G.H) return;
+    if (m.t === 'fleet') { const e = orderShip(0, mx, my, +$('ratio').value); if (e) { hint(e, true); return; } sfx('attack'); if (!keyShift) { S.mode = null; hintOff(); } syncTools(); return; }
     const e = m.t === 'raid' ? fireRaid(nationNear(mx, my, clamp(14 / cam.z, 1, 5)), mx, my) : launchWeapon(S.pid, m.t, mx, my);
     if (e) { hint(e, true); return; }
     if (!keyShift) { S.mode = null; hintOff(); } syncTools(); return;
@@ -3483,8 +3578,8 @@ function clickMap(sx, sy) {
   if (!m && G.isles) {
     const [mx, my] = toMap(sx, sy), r = Math.max(1.6, 14 / cam.z);
     const q = shipsOf(S.pid).sort((u, v) => Math.hypot(u.x - mx, u.y - my) - Math.hypot(v.x - mx, v.y - my))[0];
-    if (q && Math.hypot(q.x - mx, q.y - my) <= r) { S.shipSel = q.id; sfx('click'); hint('Okręt wybrany: kliknij morze, aby go tam wysłać. Esc anuluje', false, 5000); return; }
-    if (S.shipSel && i >= 0 && G.terr[i] < 2) { const e = orderShip(S.shipSel, mx, my); if (e) hint(e, true); else { sfx('click'); hintOff(); } S.shipSel = 0; return; }
+    if (q && Math.hypot(q.x - mx, q.y - my) <= r) { S.shipSel = q.id; sfx('click'); hint('Okręt wybrany: kliknij morze, aby tam patrolował, albo wrogi ląd, aby wysadził desant (siła z suwaka). Esc anuluje', false, 6000); return; }
+    if (S.shipSel && i >= 0 && S.owner[i] !== S.pid) { const e = orderShip(S.shipSel, mx, my, +$('ratio').value); if (e) hint(e, true); else { sfx('click'); hintOff(); } S.shipSel = 0; return; }
     if (S.shipSel) S.shipSel = 0;
   }
   if (m && m.k === 'o') {
@@ -3506,7 +3601,7 @@ function attackCell(i, ratio) {
   const tr = p.troops * clamp(+ratio || 0, 1, 100) / 100;
   if (tr < 1) { hint('Brak wojska', true); return; }
   if (startAttack(S.pid, o, tr)) { sfx('attack'); lastSig = ''; if (isVassal(o)) hint(`Zajmujesz ziemię wasala. ${S.nat[o].name} się nie broni`); return; }
-  const L = coastalNear(i, S.pid, 14);
+  const L = G.isles ? coastFor(i, S.pid) : coastalNear(i, S.pid, 14);
   if (L < 0) { hint('Brak wspólnej granicy, a w pobliżu celu nie ma wybrzeża', true); return; }
   const e = launchBoat(S.pid, L, tr);
   if (e) hint(e, true); else { sfx('attack'); lastSig = ''; }
@@ -3974,7 +4069,7 @@ const HCMD = {
   wcBuy: j => wcBuy(num(j) | 0),
   chat: t => chat(t),
   meetCall: (k, t) => (P().alive && S.phase === 'play' ? meetCall(String(k), num(t) | 0) : null),
-  orderShip: (id, x, y) => (P().alive && S.phase === 'play' ? orderShip(num(id) | 0, num(x), num(y)) : null),
+  orderShip: (id, x, y, r) => (P().alive && S.phase === 'play' ? orderShip(num(id) | 0, num(x), num(y), num(r)) : null),
 };
 { // u klienta te funkcje nie zmieniają świata, tylko wysyłają rozkaz do gospodarza
   const O = { trySpawn, attackCell, build, launchWeapon, fireSalvo, fireRaid, giveOrder, doMobilize, buyTech, toggleAuto, dipAct, answerPower, answerLoan, retreatId, setHerbP, wcVote, wcBuy, chat, orderShip, meetCall };
@@ -4153,7 +4248,7 @@ function mpFlush() {
       if (has) { nd[k] = d; any = true; }
     }
     if (any) u.n = nd;
-    const g = { te: r1(S.tension), wc: S.wc, won: S.won, wp: S.wonPre, nw: r1(S.nextWon), ov: S.over, em: S.emb, sh: S.ships.map(q => [q.id, q.a, r1(q.x), r1(q.y), Math.round(q.hp), Math.round(q.mhp), q.st === 'hold' ? 1 : 0, r1(q.h), q.fx ? r1(q.fx[0]) : -1, q.fx ? r1(q.fx[1]) : -1, shipR(q.a)]) };
+    const g = { te: r1(S.tension), wc: S.wc, won: S.won, wp: S.wonPre, nw: r1(S.nextWon), ov: S.over, em: S.emb, sh: S.ships.map(q => [q.id, q.a, r1(q.x), r1(q.y), Math.round(q.hp), Math.round(q.mhp), q.st === 'hold' ? 1 : 0, r1(q.h), q.fx ? r1(q.fx[0]) : -1, q.fx ? r1(q.fx[1]) : -1, shipR(q.a), Math.round(q.cargo || 0)]) };
     const gj = JSON.stringify(g); if (full || gj !== MP.gj) { MP.gj = gj; u.g = g; }
   }
   // budynki: przy każdej zmianie i co sekundę (czas odnowienia)
@@ -4228,7 +4323,7 @@ function mpApply(m) {
   if (u.rel) { S.rel = Float32Array.from(u.rel); S.ally = Uint8Array.from(u.al); S.sanc = Uint8Array.from(u.sa); }
   if (u.res) S.res = u.res.map(([type, i]) => ({ type, i, x: i % G.W, y: (i / G.W) | 0 }));
   if (u.rad) { S.rad.fill(0); for (let k = 0; k < u.rad.length; k += 2) S.rad[u.rad[k]] = u.rad[k + 1] / 100; S.radAny = u.rad.length > 0; S.dirty = true; }
-  if (u.g) { const g = u.g; S.tension = g.te; S.wc = g.wc; S.won = g.won || []; S.emb = g.em || []; S.ships = (g.sh || []).map(z => ({ id: z[0], a: z[1], x: z[2], y: z[3], hp: z[4], mhp: z[5], st: z[6] ? 'hold' : 'move', h: z[7], fx: z[8] >= 0 ? [z[8], z[9]] : null, R: z[10] })); S.wonPre = g.wp; S.nextWon = g.nw; S.over = g.ov; }
+  if (u.g) { const g = u.g; S.tension = g.te; S.wc = g.wc; S.won = g.won || []; S.emb = g.em || []; S.ships = (g.sh || []).map(z => ({ id: z[0], a: z[1], x: z[2], y: z[3], hp: z[4], mhp: z[5], st: z[6] ? 'hold' : 'move', h: z[7], fx: z[8] >= 0 ? [z[8], z[9]] : null, R: z[10], cargo: z[11] || 0 })); S.wonPre = g.wp; S.nextWon = g.nw; S.over = g.ov; }
   if (u.sl != null) MP.sl = u.sl;
   if (S.fx.length > 400) S.fx.splice(0, S.fx.length - 400);
   if (u.fx) for (const f of u.fx) { S.fx.push(f); if (f.k === 'boom') sfx(f.nuc ? 'boom' : 'hit', f.nuc ? .8 : .35); }
@@ -4475,5 +4570,5 @@ $('bChat').onclick = () => { if (MP.on) openChat(); };
 mpModeUI();
 
 /* hak testowy (headless) */
-window.__heg = { get MP() { return MP; }, snapPlace, buildShip, moveFleet, shipsOf, portBlocked, botNavy, get SHIP() { return SHIP; }, bribeVassal, bribeInfo, fogOn, fogSee, get FOG() { return FOG; }, openEmbassy, hasEmb, embCost, propaganda, moraleOf, meetCall, openMeet, closeMeet, get MT() { return MT; }, setOwner, offerAlly, humans, mpFlush, attackCell, dipAct, chat, wcVote, wcBuy, asP, serialize, restore, ICONS, svgI, get S() { return S; }, get G() { return G; }, get cam() { return cam; }, newGame, trySpawn, tick, startAttack, launchWeapon, build, setMode, clickMap, openHerb, setHerb, detonate, wonArrowAt, answerPower, cutPower, answerLoan, demandLoan, stepBank, spawnWonder, wonderSecond, loanCap, stepPower, pwCap, pwPrice, fireRaid, raidErr, openCouncil, voteCouncil, closeCouncil, wcApply, get WC() { return WC; }, svgHerb, randHerb, botVassal, vassalsOf, fireSalvo, salvoErr, demandSurrender, surrenderInfo, makeVassal, annexVassal, annexErr, giveOrder, isAllied, openDip, serialize, get aim() { return aim; } };
+window.__heg = { get MP() { return MP; }, fleetOrder, get orderShip() { return orderShip; }, nearWater, snapPlace, buildShip, moveFleet, shipsOf, portBlocked, botNavy, get SHIP() { return SHIP; }, bribeVassal, bribeInfo, fogOn, fogSee, get FOG() { return FOG; }, openEmbassy, hasEmb, embCost, propaganda, moraleOf, meetCall, openMeet, closeMeet, get MT() { return MT; }, setOwner, offerAlly, humans, mpFlush, attackCell, dipAct, chat, wcVote, wcBuy, asP, serialize, restore, ICONS, svgI, get S() { return S; }, get G() { return G; }, get cam() { return cam; }, newGame, trySpawn, tick, startAttack, launchWeapon, build, setMode, clickMap, openHerb, setHerb, detonate, wonArrowAt, answerPower, cutPower, answerLoan, demandLoan, stepBank, spawnWonder, wonderSecond, loanCap, stepPower, pwCap, pwPrice, fireRaid, raidErr, openCouncil, voteCouncil, closeCouncil, wcApply, get WC() { return WC; }, svgHerb, randHerb, botVassal, vassalsOf, fireSalvo, salvoErr, demandSurrender, surrenderInfo, makeVassal, annexVassal, annexErr, giveOrder, isAllied, openDip, serialize, get aim() { return aim; } };
 }
