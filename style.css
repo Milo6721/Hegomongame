@@ -537,3 +537,4 @@ body.mp #bPause,body.mp [data-sp]{display:none!important}
 .mtr.w b{color:#f2cf6b}
 @media (max-width:820px){#bMeet b{display:none}#bMeet{padding:0;width:34px;justify-content:center}}
 @media (max-width:520px){.mtl{grid-template-columns:1fr}}
+.fld>span small.fh{font:500 12.5px/1 var(--fb,inherit);color:var(--mut);opacity:.8;text-align:right;margin-left:10px}
